@@ -198,6 +198,14 @@ export function toVariants(variants) {
       groups.push({ name: group.name, rows: group.items.map((label) => ({ label: prettyLabel(label), value: "Yes", bool: true })) }),
     );
 
+    // Feature flags only (bool === true), flattened across every group, for a quick
+    // "what's included in this variant" list. Plain spec values (engine size, dimensions, a
+    // seat-material name, and so on) are left out here; they still live in `groups` for the
+    // full, side-by-side specification view.
+    const highlights = groups.flatMap((group) =>
+      group.rows.filter((row) => row.bool === true).map((row) => row.label),
+    );
+
     return {
       id: String(index),
       name: plain(row.name) || `Variant ${index + 1}`,
@@ -215,6 +223,7 @@ export function toVariants(variants) {
       priceValue: chosen ? num(chosen.price) : null,
       priceType: chosen ? plain(chosen.price_type) : "",
       priceCity: chosen ? plain(chosen.city) : "",
+      highlights,
       groups,
     };
   });

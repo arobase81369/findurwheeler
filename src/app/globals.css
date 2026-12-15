@@ -570,13 +570,7 @@ input[type="range"] { width: 100%; accent-color: var(--color-accent-strong); }
 
 .variants__details { padding: var(--space-12) var(--space-16); background: var(--color-bg); border-top: 1px solid var(--color-border); }
 .variants__details[hidden] { display: none; }
-.variants__features { display: grid; grid-template-columns: 1fr; gap: var(--space-4) var(--space-24); font-size: var(--text-sm); color: var(--color-body); }
-@media (min-width: 640px) { .variants__features { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 1024px) { .variants__features { grid-template-columns: repeat(4, 1fr); } }
-.variants__features li { display: flex; align-items: flex-start; gap: var(--space-8); }
-.variants__features svg { flex: none; margin-top: 2px; color: var(--color-accent-strong); }
-.variants__extra { color: var(--color-muted); }
-.variants__extra strong { color: var(--color-navy); font-weight: 600; }
+
 
 @media (min-width: 768px) {
   .variants__head, .variants__row {
@@ -621,8 +615,7 @@ input[type="range"] { width: 100%; accent-color: var(--color-accent-strong); }
 .variants__row { align-items: center; }
 
 /* Variant details: grouped specs and features */
-.variants__group + .variants__group { margin-top: var(--space-12); padding-top: var(--space-12); border-top: 1px solid var(--color-border); }
-.variants__group-title { margin-bottom: var(--space-8); font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-muted); }
+
 .variant-compare__toggle { margin-bottom: var(--space-16); }
 .spec-table .spec-table__group th { padding-block: var(--space-8); text-align: left; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-navy); background: var(--color-bg); }
 .spec-table tbody tr:nth-child(even) { background: transparent; }
@@ -776,8 +769,6 @@ input[type="range"] { width: 100%; accent-color: var(--color-accent-strong); }
 .variant-compare__header { margin-bottom: var(--space-16); }
 .variant-compare__hint { margin-top: var(--space-4); font-size: var(--text-sm); color: var(--color-muted); }
 
-/* On-road price panel (inside variant details) */
-.variants__group--onroad { padding-top: var(--space-16); }
 .onroad { padding: var(--space-16); background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-md); }
 .onroad__header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-8); }
 .onroad__city { font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
@@ -805,3 +796,53 @@ input[type="range"] { width: 100%; accent-color: var(--color-accent-strong); }
 .colors__item { display: flex; flex-direction: column; align-items: center; gap: var(--space-8); width: 92px; text-align: center; }
 .colors__swatch { display: block; width: 40px; height: 40px; border-radius: 50%; background: repeating-conic-gradient(#e2e8f0 0% 25%, #f1f5f9 0% 50%) 0 0 / 12px 12px; border: 1px solid var(--color-border); }
 .colors__name { font-size: 0.75rem; color: var(--color-body); line-height: 1.3; }
+
+/* 24. Standalone on-road price section --------------------------------------------------- */
+.onroad-section { display: grid; gap: var(--space-16); }
+.onroad-section__picker { max-width: 420px; }
+
+/* 25. Spec categories (variant details: side nav + panel) ------------------------------- */
+.spec-categories { display: flex; flex-direction: column; }
+@media (min-width: 768px) { .spec-categories { flex-direction: row; align-items: stretch; min-height: 280px; } }
+
+.spec-categories__nav { display: flex; gap: var(--space-4); padding-bottom: var(--space-8); overflow-x: auto; border-bottom: 1px solid var(--color-border); }
+.spec-categories__tab { display: inline-flex; align-items: center; gap: var(--space-4); flex: none; min-height: 40px; padding: var(--space-8) var(--space-16); font-size: var(--text-sm); font-weight: 500; white-space: nowrap; color: var(--color-body); background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-pill); cursor: pointer; }
+.spec-categories__tab:hover { border-color: var(--color-accent); }
+.spec-categories__tab.is-active { color: var(--color-white); background: var(--color-navy); border-color: var(--color-navy); }
+.spec-categories__chevron { display: none; }
+
+.spec-categories__panel { padding-top: var(--space-16); }
+
+@media (min-width: 768px) {
+  .spec-categories__nav { flex: 0 0 220px; flex-direction: column; gap: 0; padding-bottom: 0; padding-right: var(--space-16); overflow-x: visible; border-bottom: 0; border-right: 1px solid var(--color-border); }
+  .spec-categories__tab { justify-content: space-between; width: 100%; padding: var(--space-12) var(--space-16); font-weight: 600; color: var(--color-navy); background: transparent; border: 0; border-radius: var(--radius-sm); }
+  .spec-categories__tab:hover { background: var(--color-bg); border-color: transparent; }
+  .spec-categories__tab.is-active { color: var(--color-white); background: var(--color-navy); }
+  .spec-categories__chevron { display: block; opacity: 0.6; }
+  .spec-categories__tab.is-active .spec-categories__chevron { opacity: 1; }
+  .spec-categories__panel { flex: 1; padding-top: 0; padding-left: var(--space-24); }
+}
+
+.spec-categories__rows { display: grid; grid-template-columns: 1fr; gap: 0; }
+.spec-categories__row { display: flex; justify-content: space-between; gap: var(--space-16); padding-block: var(--space-8); border-top: 1px solid var(--color-border); font-size: var(--text-sm); }
+.spec-categories__rows > li:first-child { border-top: 0; }
+@media (min-width: 640px) {
+  .spec-categories__rows { grid-template-columns: repeat(2, 1fr); column-gap: var(--space-24); }
+  .spec-categories__rows > li:nth-child(2) { border-top: 0; }
+}
+.spec-categories__label { color: var(--color-muted); }
+.spec-categories__value { font-weight: 600; text-align: right; }
+.spec-categories__row--check { justify-content: flex-start; gap: var(--space-8); color: var(--color-body); }
+.spec-categories__row--check svg { color: var(--color-accent-strong); flex: none; }
+
+/* 26. Per-variant "features included" list (replaces the old full accordion) ----------- */
+.variants__details-label { margin-bottom: var(--space-8); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-muted); }
+.variant-highlights { display: grid; grid-template-columns: 1fr; gap: var(--space-4) var(--space-24); font-size: var(--text-sm); color: var(--color-body); }
+@media (min-width: 640px) { .variant-highlights { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .variant-highlights { grid-template-columns: repeat(3, 1fr); } }
+.variant-highlights li { display: flex; align-items: flex-start; gap: var(--space-8); }
+.variant-highlights svg { flex: none; margin-top: 2px; color: var(--color-accent-strong); }
+
+/* 27. Standalone specifications & features section (variant dropdown) ------------------ */
+.variant-specs-section { display: grid; gap: var(--space-16); }
+.variant-specs-section__picker { max-width: 420px; }

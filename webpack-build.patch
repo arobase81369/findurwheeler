@@ -1,0 +1,13 @@
+diff --git a/package.json b/package.json
+index bf5e22e..b5b59ee 100644
+--- a/package.json
++++ b/package.json
+@@ -7,7 +7,7 @@
+   },
+   "scripts": {
+     "dev": "next dev",
+-    "build": "next build",
++    "build": "next build --webpack",
+     "start": "next start",
+     "lint": "eslint .",
+     "inspect:api": "node scripts/inspect-api.mjs"

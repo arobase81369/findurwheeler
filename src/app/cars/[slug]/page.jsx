@@ -10,7 +10,9 @@ import { Icon } from "@/components/Icon";
 import { PricePosition } from "@/components/PricePosition";
 import { ShareButton } from "@/components/ShareButton";
 import { StateMessage } from "@/components/StateMessage";
+import { OnRoadPriceSection } from "@/components/OnRoadPriceSection";
 import { VariantExplorer } from "@/components/VariantExplorer";
+import { VariantSpecsSection } from "@/components/VariantSpecsSection";
 import { getBrands, getCarDetail, getCars } from "@/lib/cars";
 import { toDetail } from "@/lib/detail-model";
 import { SITE } from "@/lib/site";
@@ -93,10 +95,15 @@ export default async function CarDetailPage({ params }) {
 
   const hasExtras = Boolean(detail.variants.length || detail.specs.length || detail.features.length || detail.faqs.length);
 
+  const pricedVariants = detail.variants.some((v) => v.priceValue);
+  const variantSpecs = detail.variants.some((v) => v.groups.length > 0);
+
   const sections = [
     { id: "overview", label: "Overview", show: true },
     { id: "price", label: "Price and EMI", show: car.priceMin != null },
     { id: "variants", label: "Variants", show: detail.variants.length > 0 },
+    { id: "onroad", label: "On-road price", show: pricedVariants },
+    { id: "variant-specs", label: "Specifications & features", show: variantSpecs },
     { id: "specs", label: "Specifications", show: detail.specs.length > 0 },
     { id: "features", label: "Features", show: detail.features.length > 0 },
     { id: "faqs", label: "FAQs", show: detail.faqs.length > 0 },
@@ -265,6 +272,22 @@ export default async function CarDetailPage({ params }) {
         {detail.variants.length > 0 ? (
           <section id="variants" className="detail-section" aria-labelledby="variants-title">
             <VariantExplorer title={car.title} variants={detail.variants} />
+          </section>
+        ) : null}
+
+        {pricedVariants ? (
+          <section id="onroad" className="detail-section" aria-labelledby="onroad-title">
+            <h2 id="onroad-title" className="section-header__title">On-road price in Hyderabad</h2>
+            <p className="section-header__text">Choose a variant to see its estimated on-road price.</p>
+            <OnRoadPriceSection variants={detail.variants} />
+          </section>
+        ) : null}
+
+        {variantSpecs ? (
+          <section id="variant-specs" className="detail-section" aria-labelledby="variant-specs-title">
+            <h2 id="variant-specs-title" className="section-header__title">Specifications &amp; features</h2>
+            <p className="section-header__text">Choose a variant to see its full specifications and included features.</p>
+            <VariantSpecsSection variants={detail.variants} />
           </section>
         ) : null}
 

@@ -3,7 +3,6 @@
 import { Fragment, useId, useMemo, useState } from "react";
 import { CarTabs } from "./CarTabs";
 import { Icon } from "./Icon";
-import { OnRoadPrice } from "./OnRoadPrice";
 
 const STAT_COLUMNS = [
   ["engine", "Engine"],
@@ -12,17 +11,19 @@ const STAT_COLUMNS = [
 ];
 const MAX_COMPARE = 3;
 
-const hasDetails = (variant) => variant.groups.some((g) => g.rows.some((r) => r.bool !== false));
+const hasHighlights = (variant) => variant.highlights.length > 0;
 const findRow = (variant, group, label) => variant.groups.find((g) => g.name === group)?.rows.find((r) => r.label === label);
 
 /**
- * Variants grouped by fuel type (tabs) and filterable by transmission, each row expandable
- * with a checkbox to select up to 3 for comparison, and an on-road price estimate per variant.
+ * Variants grouped by fuel type (tabs) and filterable by transmission, each row expandable to
+ * show just the features included in that variant, a checkbox to select up to 3 for comparison,
+ * and a two-variant comparison table. Full specifications live in a separate section elsewhere
+ * on the page (see VariantSpecsSection), not duplicated under every row here.
  * @param {{ title: string, variants: ReturnType<typeof import("@/lib/detail-model.js").toVariants> }} props
  */
 export function VariantExplorer({ title, variants }) {
   const uid = useId();
-  const [openId, setOpenId] = useState(() => variants.find(hasDetails)?.id ?? null);
+  const [openId, setOpenId] = useState(() => variants.find(hasHighlights)?.id ?? null);
   const [transmission, setTransmission] = useState("all");
   const [selected, setSelected] = useState(() => variants.slice(0, 2).map((v) => v.id));
   const [onlyDiff, setOnlyDiff] = useState(false);
@@ -83,6 +84,7 @@ export function VariantExplorer({ title, variants }) {
             const detailsId = `${uid}-details-${variant.id}`;
             const checkboxId = `${uid}-check-${variant.id}`;
             const meta = [variant.transmission, variant.power, variant.torque].filter(Boolean).join(" · ");
+            const showDetails = hasHighlights(variant);
 
             return (
               <li key={variant.id} className="variants__item">
@@ -129,7 +131,7 @@ export function VariantExplorer({ title, variants }) {
                     </button>
                   </div>
 
-                  {hasDetails(variant) || variant.priceValue ? (
+                  {showDetails ? (
                     <button
                       type="button"
                       className="variants__more"
@@ -137,43 +139,23 @@ export function VariantExplorer({ title, variants }) {
                       aria-controls={detailsId}
                       onClick={() => setOpenId(expanded ? null : variant.id)}
                     >
-                      {expanded ? "Hide" : "Details"}
-                      <span className="visually-hidden"> {variant.name}</span>
+                      {expanded ? "Hide" : "Features"}
+                      <span className="visually-hidden"> included in {variant.name}</span>
                     </button>
                   ) : null}
                 </div>
 
-                {hasDetails(variant) || variant.priceValue ? (
+                {showDetails ? (
                   <div id={detailsId} hidden={!expanded} className="variants__details">
-                    {variant.groups.map((group) => {
-                      const visible = group.rows.filter((row) => row.bool !== false);
-                      if (visible.length === 0) return null;
-                      return (
-                        <section key={group.name} className="variants__group">
-                          <h4 className="variants__group-title">{group.name}</h4>
-                          <ul className="variants__features">
-                            {visible.map((row) =>
-                              row.bool === true ? (
-                                <li key={row.label}>
-                                  <Icon name="check" size={16} />
-                                  <span>{row.label}</span>
-                                </li>
-                              ) : (
-                                <li key={row.label} className="variants__extra">
-                                  <span>{row.label}:</span> <strong>{row.value}</strong>
-                                </li>
-                              ),
-                            )}
-                          </ul>
-                        </section>
-                      );
-                    })}
-
-                    {variant.priceValue ? (
-                      <section className="variants__group variants__group--onroad">
-                        <OnRoadPrice exShowroom={variant.priceValue} priceCity={variant.priceCity} />
-                      </section>
-                    ) : null}
+                    <p className="variants__details-label">Features included in this variant</p>
+                    <ul className="variant-highlights">
+                      {variant.highlights.map((label) => (
+                        <li key={label}>
+                          <Icon name="check" size={16} />
+                          <span>{label}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ) : null}
               </li>
@@ -234,22 +216,6 @@ export function VariantExplorer({ title, variants }) {
         {priceCityNote ? ` (listed for ${priceCityNote})` : ""}.
       </p>
 
-      {fuels.length > 0 ? (
-        <CarTabs
-          label="Fuel type"
-          tabs={fuelGroups.map((group) => ({
-            key: group.key,
-            label: (
-              <>
-                <Icon name="fuel" size={16} />
-                {group.label}
-              </>
-            ),
-            content: renderList(group.items),
-          }))}
-        />
-      ) : null}
-
       {transmissions.length > 1 ? (
         <div className="variants__transmission" role="radiogroup" aria-label="Transmission">
           {["all", ...transmissions].map((option) => (
@@ -267,7 +233,23 @@ export function VariantExplorer({ title, variants }) {
         </div>
       ) : null}
 
-      {fuels.length === 0 ? renderList(fuelGroups[0].items) : null}
+      {fuels.length > 0 ? (
+        <CarTabs
+          label="Fuel type"
+          tabs={fuelGroups.map((group) => ({
+            key: group.key,
+            label: (
+              <>
+                <Icon name="fuel" size={16} />
+                {group.label}
+              </>
+            ),
+            content: renderList(group.items),
+          }))}
+        />
+      ) : (
+        renderList(fuelGroups[0].items)
+      )}
 
       <div className="variant-compare">
         <div className="variant-compare__header">
