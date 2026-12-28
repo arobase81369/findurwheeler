@@ -12,7 +12,7 @@ import { RefreshButton } from "@/components/RefreshButton";
 import { StateMessage } from "@/components/StateMessage";
 import { getBrands, getCars, getCarsPage } from "@/lib/cars";
 import { buildFacets } from "@/lib/facets";
-import { SORTS, hrefWith, readFilters } from "@/lib/listing";
+import { SORTS, MILEAGE_BANDS, hrefWith, readFilters } from "@/lib/listing";
 
 export const metadata = {
   title: "New Cars in India — Price Range, Mileage & Fuel Options",
@@ -140,7 +140,7 @@ export default async function CarsPage({ searchParams }) {
             autoComplete="off"
             className="listing-search__input"
           />
-          {["brand", "fuel", "transmission", "body_type", "seats", "budget", "sort"].map((name) => {
+          {["brand", "fuel", "transmission", "body_type", "seats", "budget", "mileage", "sort"].map((name) => {
             const value = { body_type: filters.bodyType }[name] ?? filters[name];
             return value ? <input key={name} type="hidden" name={name} value={value} /> : null;
           })}
@@ -167,6 +167,15 @@ export default async function CarsPage({ searchParams }) {
             className={`filter-chips__item${filters.fuel === option.value ? " is-current" : ""}`}
           >
             {option.value}
+          </Link>
+        ))}
+        {MILEAGE_BANDS.map((band) => (
+          <Link
+            key={band.value}
+            href={hrefWith(filters, { mileage: filters.mileage === band.value ? "" : band.value })}
+            className={`filter-chips__item${filters.mileage === band.value ? " is-current" : ""}`}
+          >
+            {band.label}
           </Link>
         ))}
       </nav>

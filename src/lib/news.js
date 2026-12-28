@@ -1,5 +1,5 @@
-import { apiGet } from "./api.js";
 import { formatDateLong, toNumber } from "./format.js";
+import { getGuide, getGuides } from "./guides.js";
 
 /**
  * News adapters. The /news response shape has not been confirmed, so this assumes
@@ -87,37 +87,12 @@ export function toArticle(raw) {
   };
 }
 
-const newestFirst = (a, b) => (a.dateIso && b.dateIso ? b.dateIso.localeCompare(a.dateIso) : 0);
-
-/** GET /news. Never throws: returns { ok, articles }. */
+/** Guides written for this site. WordPress /news is not car content, so it is not shown. */
 export async function getNews() {
-  try {
-    const payload = await apiGet("/news");
-    if (payload && payload.success === false) return { ok: false, articles: [] };
-    const rows = Array.isArray(payload) ? payload : Array.isArray(payload?.data) ? payload.data : null;
-    if (!rows) return { ok: false, articles: [] };
-    return { ok: true, articles: rows.map(toArticle).filter(Boolean).sort(newestFirst) };
-  } catch {
-    return { ok: false, articles: [] };
-  }
+  return { ok: true, articles: getGuides() };
 }
 
-/**
- * One article by slug: tries GET /news/{slug}, then falls back to the list.
- * Returns null when the article does not exist; throws if the news API is unreachable.
- */
 export async function getArticle(slug) {
-  try {
-    const payload = await apiGet(`/news/${encodeURIComponent(slug)}`);
-    const article = payload?.success === false ? null : toArticle(payload?.data ?? payload);
-    if (article) return article;
-  } catch {
-    /* fall through to the list */
-  }
-
-  const list = await getNews();
-  const found = list.articles.find((article) => article.slug === slug);
-  if (found) return found;
-  if (!list.ok) throw new Error("News is unavailable");
-  return null;
+  return getGuide(slug);
 }
+

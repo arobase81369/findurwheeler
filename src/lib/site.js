@@ -15,7 +15,7 @@ export const NAV_LINKS = [
   { label: "Brands", href: "/brands" },
   { label: "Dealers", href: "/dealers" },
   { label: "Compare", href: "/compare" },
-  { label: "News", href: "/news" },
+  { label: "Guides", href: "/news" },
 ];
 
 /** Footer link columns. Every href points at a page that exists. */
@@ -35,7 +35,7 @@ export const FOOTER_COLUMNS = [
       { label: "Brands", href: "/brands" },
       { label: "Body Types", href: "/#body-title" },
       { label: "Fuel Types", href: "/#fuel-title" },
-      { label: "Car News", href: "/news" },
+      { label: "Car buying guides", href: "/news" },
     ],
   },
 ];

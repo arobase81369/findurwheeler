@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { findBudget } from "@/lib/facets";
-import { hrefWith } from "@/lib/listing";
+import { MILEAGE_BANDS, hrefWith } from "@/lib/listing";
 import { Icon } from "./Icon";
 
 export function ActiveFilters({ filters, brands }) {
@@ -13,6 +13,7 @@ export function ActiveFilters({ filters, brands }) {
     filters.fuel && { key: "fuel", label: filters.fuel },
     filters.transmission && { key: "transmission", label: filters.transmission },
     filters.seats && { key: "seats", label: `${filters.seats} seats` },
+    filters.mileage && { key: "mileage", label: MILEAGE_BANDS.find((band) => band.value === filters.mileage)?.label ?? filters.mileage },
   ].filter(Boolean);
 
   if (chips.length === 0) return null;

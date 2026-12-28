@@ -13,10 +13,10 @@ export function LatestNews({ news }) {
       <div className="container">
         <SectionHeader
           id="news-title"
-          title="Latest automotive news"
-          text="Launches, reviews and the stories shaping the Indian car market."
+          title="Car buying guides"
+          text="Short guides on price, EMI, mileage, comparison and test drives."
           href="/news"
-          linkLabel="All news"
+          linkLabel="All guides"
         />
 
         {!news.ok ? (

@@ -430,6 +430,15 @@ export default async function CarDetailPage({ params }) {
             <h2 id="similar-title" className="section-header__title">
               {sameBody.length ? `More ${car.bodyType} cars` : `More from ${car.brand}`}
             </h2>
+            <ul className="chips chips--links">
+              {similar.slice(0, 3).map((other) => (
+                <li key={other.slug}>
+                  <Link className="chip chip--link" href={`/compare?cars=${car.slug},${other.slug}`}>
+                    {car.title} vs {other.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <ul className="car-grid">
               {similar.map((c) => (
                 <li key={c.id || c.slug}>

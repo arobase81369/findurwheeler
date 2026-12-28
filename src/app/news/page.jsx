@@ -8,8 +8,8 @@ import { getNews } from "@/lib/news";
 export const revalidate = 300;
 
 export const metadata = {
-  title: "Automotive News — Launches, Reviews & Car Market Stories",
-  description: "Latest automotive news: launches, reviews and the stories shaping the Indian car market.",
+  title: "Car Buying Guides — Price, EMI, Mileage and Test Drives",
+  description: "Practical guides for choosing a car in India: compare models, read prices, estimate EMI and prepare for a test drive.",
   alternates: { canonical: "/news" },
 };
 
@@ -18,12 +18,12 @@ export default async function NewsPage() {
 
   return (
     <>
-      <PageBanner eyebrow="News" title="Automotive news" text="Launches, reviews and the stories shaping the Indian car market." />
+      <PageBanner eyebrow="Guides" title="Car buying guides" text="Written for FindUrWheeler. These replace unrelated posts from the content feed." />
       <section className="container page-section">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "News" }]} />
       <div className="section-header">
-        <h2 className="section-header__title">Latest stories</h2>
-        <p className="section-header__text">Launches, reviews and the stories shaping the Indian car market.</p>
+        <h2 className="section-header__title">All guides</h2>
+        <p className="section-header__text">How to compare, read a price, estimate EMI and book a test drive.</p>
       </div>
 
       {!ok ? (

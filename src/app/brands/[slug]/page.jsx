@@ -6,6 +6,7 @@ import { Icon } from "@/components/Icon";
 import { StateMessage } from "@/components/StateMessage";
 import { getBrand, getCars } from "@/lib/cars";
 import { countBy } from "@/lib/facets";
+import { formatInrShort } from "@/lib/format";
 import { hrefWith } from "@/lib/listing";
 
 export const revalidate = 300;
@@ -42,6 +43,16 @@ export default async function BrandPage({ params }) {
 
   const fuels = cars ? countBy(cars, (c) => c.fuels) : [];
   const bodyTypes = cars ? countBy(cars, (c) => (c.bodyType ? [c.bodyType] : [])) : [];
+  const priced = (cars || []).filter((car) => car.priceMin != null || car.priceMax != null);
+  const low = priced.length ? Math.min(...priced.map((car) => car.priceMin ?? car.priceMax)) : null;
+  const high = priced.length ? Math.max(...priced.map((car) => car.priceMax ?? car.priceMin)) : null;
+  const cheapest = [...priced].sort((a, b) => (a.priceMin ?? a.priceMax) - (b.priceMin ?? b.priceMax))[0] || null;
+  const upcoming = (cars || []).filter((car) => car.launchStatus && car.launchStatus !== "launched");
+  const onSale = (cars || []).filter((car) => !car.launchStatus || car.launchStatus === "launched");
+  const comparePairs = onSale.slice(0, 3).map((car, index) => {
+    const other = onSale[index + 1] || onSale[0];
+    return other && other.slug !== car.slug ? { car, other } : null;
+  }).filter(Boolean);
 
   return (
     <section className="container page-section">
@@ -60,6 +71,7 @@ export default async function BrandPage({ params }) {
           <h1 className="section-header__title">{brand.name} cars in India</h1>
           <p className="section-header__text">
             {brand.carCount} {brand.carCount === 1 ? "model" : "models"}
+            {low != null ? ` · ${formatInrShort(low)} – ${formatInrShort(high)}` : ""}
             {brand.country ? ` · ${brand.country}` : ""}
           </p>
         </div>
@@ -114,14 +126,43 @@ export default async function BrandPage({ params }) {
             </div>
           ) : null}
 
+          {cheapest ? (
+            <p className="section-header__text">
+              Lowest listed price: <Link className="text-link" href={`/cars/${cheapest.slug}`}>{cheapest.title}</Link> at {cheapest.priceLabel}.
+            </p>
+          ) : null}
+          {comparePairs.length ? (
+            <ul className="chips chips--links">
+              {comparePairs.map(({ car, other }) => (
+                <li key={`${car.slug}-${other.slug}`}>
+                  <Link className="chip chip--link" href={`/compare?cars=${car.slug},${other.slug}`}>
+                    {car.name || car.title} vs {other.name || other.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
           <h2 className="section-header__title brand-models-title">All {brand.name} models</h2>
           <ul className="car-grid">
-            {cars.map((car) => (
+            {onSale.map((car) => (
               <li key={car.id || car.slug}>
                 <CarCard car={car} />
               </li>
             ))}
           </ul>
+          {upcoming.length ? (
+            <>
+              <h2 className="section-header__title brand-models-title">Upcoming {brand.name}</h2>
+              <ul className="car-grid">
+                {upcoming.map((car) => (
+                  <li key={car.id || car.slug}>
+                    <CarCard car={car} />
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : null}
         </>
       )}
     </section>

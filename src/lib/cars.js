@@ -1,6 +1,7 @@
 import { ApiError, apiGet, buildQuery } from "./api.js";
 import { toBrand, toCar } from "./car-model.js";
-import { PAGE_SIZE, toApiParams } from "./listing.js";
+import { inBudget, findBudget } from "./facets.js";
+import { PAGE_SIZE, inMileageBand, toApiParams } from "./listing.js";
 
 const MAX_PAGES = 20;
 
@@ -65,6 +66,39 @@ function matchesText(car, query) {
  * and if the echo does not match, the text filter is applied here on the returned page instead.
  */
 export async function getCarsPage(filters) {
+  if (filters.mileage) {
+    let cars = await getCars();
+    if (filters.q) cars = cars.filter((car) => matchesText(car, filters.q));
+    if (filters.brand) cars = cars.filter((car) => car.brandSlug === filters.brand);
+    if (filters.fuel) cars = cars.filter((car) => car.fuels.includes(filters.fuel));
+    if (filters.transmission) cars = cars.filter((car) => car.transmissions.includes(filters.transmission));
+    if (filters.bodyType) cars = cars.filter((car) => car.bodyType === filters.bodyType);
+    if (filters.seats) cars = cars.filter((car) => String(car.seats || "") === filters.seats);
+    if (filters.budget) {
+      const band = findBudget(filters.budget);
+      if (band) cars = cars.filter((car) => inBudget(car, band));
+    }
+    cars = cars.filter((car) => inMileageBand(car, filters.mileage));
+    const priceOf = (car) => car.priceMin ?? car.priceMax ?? Number.POSITIVE_INFINITY;
+    const mileageOf = (car) => car.mileageMax ?? car.mileageMin ?? -1;
+    cars.sort((a, b) => {
+      if (filters.sort === "price_desc") return (b.priceMax ?? b.priceMin ?? 0) - (a.priceMax ?? a.priceMin ?? 0);
+      if (filters.sort === "mileage_desc") return mileageOf(b) - mileageOf(a);
+      if (filters.sort === "name_asc") return a.title.localeCompare(b.title);
+      if (filters.sort === "newest") return String(b.modelYear).localeCompare(String(a.modelYear));
+      return priceOf(a) - priceOf(b);
+    });
+    const pages = Math.max(1, Math.ceil(cars.length / PAGE_SIZE));
+    const page = Math.min(filters.page || 1, pages);
+    return {
+      cars: cars.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+      total: cars.length,
+      page,
+      pages,
+      perPage: PAGE_SIZE,
+    };
+  }
+
   const payload = await apiGet(`/cars${buildQuery(toApiParams(filters))}`);
   let cars = rowsOf(payload).map(toCar).filter(isUsable);
   // Main listing never shows Tour fleet variants (those stay on brand pages).

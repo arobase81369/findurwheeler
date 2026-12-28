@@ -28,6 +28,7 @@ export function readFilters(searchParams) {
     bodyType: get("body_type"),
     seats: get("seats"),
     budget: get("budget"),
+    mileage: get("mileage"),
     sort,
     page: Math.max(1, parseInt(get("page"), 10) || 1),
   };
@@ -41,6 +42,7 @@ const PARAM_NAMES = {
   bodyType: "body_type",
   seats: "seats",
   budget: "budget",
+  mileage: "mileage",
   sort: "sort",
   page: "page",
 };
@@ -79,7 +81,18 @@ export function toApiParams(filters) {
   };
 }
 
-/** Number of facet filters in use (not counting text search, sort or page). */
+export const MILEAGE_BANDS = [
+  { value: "under-15", label: "Under 15 kmpl", min: 0, max: 15 },
+  { value: "15-20", label: "15–20 kmpl", min: 15, max: 20 },
+  { value: "20-plus", label: "20 kmpl and above", min: 20, max: Infinity },
+];
+
+export function inMileageBand(car, value) {
+  const band = MILEAGE_BANDS.find((item) => item.value === value);
+  const mileage = car.mileageMax ?? car.mileageMin;
+  if (!band || mileage == null) return false;
+  return mileage >= band.min && mileage < band.max;
+}
 export function activeFilterCount(filters) {
-  return ["brand", "fuel", "transmission", "bodyType", "seats", "budget"].filter((k) => filters[k]).length;
+  return ["brand", "fuel", "transmission", "bodyType", "seats", "budget", "mileage"].filter((k) => filters[k]).length;
 }
