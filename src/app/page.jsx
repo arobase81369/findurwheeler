@@ -228,6 +228,31 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="journey" aria-label="Start here">
+        <div className="container journey__grid">
+          <Link href="/cars" className="journey__card journey__card--lead">
+            <span className="journey__kicker">Start here</span>
+            <span className="journey__title">Find a car by budget, body or fuel</span>
+            <span className="journey__text">Prices and mileage stay visible before you open a page.</span>
+          </Link>
+          <Link href="/compare" className="journey__card">
+            <Icon name="compare" size={22} />
+            <span className="journey__title">Compare</span>
+            <span className="journey__text">Up to three cars, side by side.</span>
+          </Link>
+          <Link href="/dealers" className="journey__card">
+            <Icon name="pin" size={22} />
+            <span className="journey__title">Dealers</span>
+            <span className="journey__text">Search by city, state or PIN.</span>
+          </Link>
+          <Link href="/upcoming-cars" className="journey__card">
+            <Icon name="calendar" size={22} />
+            <span className="journey__title">Upcoming</span>
+            <span className="journey__text">Expected launches, clearly labelled.</span>
+          </Link>
+        </div>
+      </section>
+
       {/* Cars by body type / fuel type / budget: tabs on top, cars underneath */}
       {cars === null ? (
         <section className="page-section" aria-label="Cars">
