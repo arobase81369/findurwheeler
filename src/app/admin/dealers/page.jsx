@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { isAdmin } from "@/lib/admin";
 import { getDealers } from "@/lib/dealers";
 import { DealerForm } from "@/components/DealerForm";
+import { DealerRowActions } from "@/components/DealerRowActions";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin dealers", robots: { index: false, follow: false } };
@@ -35,6 +36,7 @@ export default async function AdminDealersPage() {
                 <th>State</th>
                 <th>Phone</th>
                 <th>Brands</th>
+                <th></th>
               </tr>
             </thead>
             <tbody>
@@ -45,6 +47,7 @@ export default async function AdminDealersPage() {
                   <td>{dealer.state || "—"}</td>
                   <td>{dealer.phone || "—"}</td>
                   <td>{dealer.brands?.join(", ") || "—"}</td>
+                  <td><DealerRowActions dealer={dealer} /></td>
                 </tr>
               ))}
             </tbody>

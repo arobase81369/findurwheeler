@@ -19,6 +19,7 @@ export function AdminShell({ children, title }) {
         <nav className="admin-nav" aria-label="Admin">
           <Link href="/admin">Dashboard</Link>
           <Link href="/admin/leads">Leads</Link>
+          <Link href="/admin/reports">Reports</Link>
           <Link href="/admin/dealers">Dealers</Link>
           <Link href="/admin/users">Customers</Link>
           <button type="button" className="text-button" onClick={logout}>Sign out</button>

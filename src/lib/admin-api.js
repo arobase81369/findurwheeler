@@ -77,3 +77,19 @@ export async function createDealer(body) {
 export async function updateDealer(id, body) {
   return adminWrite(`/dealers/${id}`, "PATCH", body);
 }
+
+export async function deleteDealer(id) {
+  const response = await fetch(`${API_BASE}/dealers/${id}`, {
+    method: "DELETE",
+    headers: headers(false),
+    cache: "no-store",
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(payload?.message || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
+

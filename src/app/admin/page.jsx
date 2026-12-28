@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { isAdmin, apiKey } from "@/lib/admin";
-import { getDashboard, getAdminLeads } from "@/lib/admin-api";
+import { getDashboard } from "@/lib/admin-api";
 import { getDealers } from "@/lib/dealers";
 import { getCars } from "@/lib/cars";
 
@@ -24,10 +24,14 @@ export default async function AdminHomePage() {
   }
 
   const data = dashboard?.data || dashboard || {};
-  const leadTotal = data.leads?.total ?? data.lead_total ?? null;
   const dealerTotal = data.dealers?.total ?? data.dealer_total ?? null;
   const carTotal = data.cars?.active ?? data.active_cars ?? null;
-  const byStatus = data.leads?.by_status || data.by_status || [];
+  const byStatus = data.leads?.by_status;
+  const statusEntries = byStatus && !Array.isArray(byStatus)
+    ? Object.entries(byStatus)
+    : Array.isArray(byStatus)
+      ? byStatus.map((row) => [row.status, row.count])
+      : [];
 
   let dealers = [];
   let carCount = carTotal;
@@ -43,13 +47,14 @@ export default async function AdminHomePage() {
       <div className="admin-stats">
         <article className="dealer-card"><p className="dealer-card__meta">Cars</p><p className="admin-stat">{carCount ?? 0}</p></article>
         <article className="dealer-card"><p className="dealer-card__meta">Dealers</p><p className="admin-stat">{dealerTotal ?? dealers.length}</p></article>
-        <article className="dealer-card"><p className="dealer-card__meta">Leads</p><p className="admin-stat">{leadTotal ?? "—"}</p></article>
+        <article className="dealer-card"><p className="dealer-card__meta">Leads today</p><p className="admin-stat">{data.leads?.today ?? "—"}</p></article>
+        <article className="dealer-card"><p className="dealer-card__meta">Leads (7 days)</p><p className="admin-stat">{data.leads?.last_7_days ?? "—"}</p></article>
       </div>
       {leadError ? <p className="lead-form__status is-error">{leadError}</p> : null}
-      {Array.isArray(byStatus) && byStatus.length ? (
+      {statusEntries.length ? (
         <ul className="admin-type-list">
-          {byStatus.map((row) => (
-            <li key={row.status}><strong>{row.status}</strong> · {row.count}</li>
+          {statusEntries.map(([status, count]) => (
+            <li key={status}><strong>{status}</strong> · {count}</li>
           ))}
         </ul>
       ) : null}

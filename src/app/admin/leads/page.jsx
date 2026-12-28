@@ -4,12 +4,20 @@ import { isAdmin, apiKey } from "@/lib/admin";
 import { getAdminLeads } from "@/lib/admin-api";
 import { LeadStatusSelect } from "@/components/LeadStatusSelect";
 import { LeadFollowUp } from "@/components/LeadFollowUp";
+import { LeadFilters } from "@/components/LeadFilters";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin leads", robots: { index: false, follow: false } };
 
-export default async function AdminLeadsPage() {
+export default async function AdminLeadsPage({ searchParams }) {
   if (!(await isAdmin())) redirect("/admin/login");
+  const params = await searchParams;
+  const status = typeof params?.status === "string" ? params.status : "";
+  const source = typeof params?.source === "string" ? params.source : "";
+  const query = new URLSearchParams();
+  if (status) query.set("status", status);
+  if (source) query.set("source", source);
+  const suffix = query.toString() ? `?${query}` : "";
 
   let leads = [];
   let error = null;
@@ -17,7 +25,7 @@ export default async function AdminLeadsPage() {
     error = "Set FWY_API_KEY on the server to load leads.";
   } else {
     try {
-      leads = await getAdminLeads();
+      leads = await getAdminLeads(suffix);
     } catch (err) {
       error = err.message;
     }
@@ -29,6 +37,7 @@ export default async function AdminLeadsPage() {
         Enquiries stored in WordPress.{" "}
         <a className="text-link" href="/api/admin/leads/export">Download CSV</a>
       </p>
+      <LeadFilters status={status} source={source} />
       {error ? <p className="lead-form__status is-error">{error}</p> : null}
       {leads.length ? (
         <div className="admin-table-wrap">
