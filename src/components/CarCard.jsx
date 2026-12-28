@@ -6,12 +6,16 @@ import { Icon } from "./Icon";
 const join = (values) => (values.length ? values.join(" / ") : "");
 
 /**
- * Car card: photo with floating pills and a compare button, then title, starting price,
- * three key facts (mileage, fuel, transmission) and a details button.
- * Only real API fields are shown; anything missing shows a dash.
- * @param {{ car: ReturnType<typeof import("@/lib/car-model.js").toCar>, headingLevel?: "h2" | "h3" }} props
+ * Car card matching site design:
+ * - media with body-type + year pills and compare control
+ * - title, price (or “Price unavailable”)
+ * - optional facts row (listing cards)
+ * - “View details” pill button
+ *
+ * @param {{ car: object, headingLevel?: "h2" | "h3", compact?: boolean }} props
+ *   compact: homepage carousel — same chrome, no mileage/fuel/transmission row
  */
-export function CarCard({ car, headingLevel: Heading = "h3" }) {
+export function CarCard({ car, headingLevel: Heading = "h3", compact = false }) {
   const notLaunched = car.launchStatus && car.launchStatus !== "launched";
 
   const facts = [
@@ -20,19 +24,31 @@ export function CarCard({ car, headingLevel: Heading = "h3" }) {
     { icon: "sliders", label: "Transmission", value: join(car.transmissions) },
   ];
 
+  const hasPrice = Boolean(car.startPriceLabel || car.priceLabel);
+  const priceMain = car.startPriceLabel || car.priceLabel;
+  const priceNote =
+    car.startPriceLabel && car.maxPriceLabel && car.maxPriceLabel !== car.startPriceLabel
+      ? `Starting price · up to ${car.maxPriceLabel}`
+      : car.startPriceLabel
+        ? "Starting price"
+        : null;
+
   return (
-    <article className="cc">
+    <article className={`cc${compact ? " cc--compact" : ""}`}>
       <div className="cc__media">
         {car.image ? (
           <Image
             src={car.image}
             alt=""
             fill
-            sizes="(min-width: 1280px) 25vw, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 22vw, (min-width: 768px) 30vw, (min-width: 640px) 45vw, 85vw"
             className="cc__img"
           />
         ) : (
-          <span className="cc__placeholder">Image not available</span>
+          <span className="cc__placeholder">
+            <Icon name="car" size={40} />
+            <span>No Image Available</span>
+          </span>
         )}
 
         {notLaunched ? (
@@ -60,24 +76,26 @@ export function CarCard({ car, headingLevel: Heading = "h3" }) {
           </Link>
         </Heading>
 
-        {car.startPriceLabel ? (
+        {hasPrice ? (
           <>
-            <p className="cc__price">{car.startPriceLabel}</p>
-            <p className="cc__note">Starting price{car.maxPriceLabel ? ` · up to ${car.maxPriceLabel}` : ""}</p>
+            <p className="cc__price">{priceMain}</p>
+            {!compact && priceNote ? <p className="cc__note">{priceNote}</p> : null}
           </>
         ) : (
           <p className="cc__price cc__price--missing">Price unavailable</p>
         )}
 
-        <ul className="cc__facts">
-          {facts.map((fact) => (
-            <li key={fact.label} className="cc__fact">
-              <Icon name={fact.icon} size={20} />
-              <span className="visually-hidden">{fact.label}: </span>
-              <span className="cc__fact-value">{fact.value || "—"}</span>
-            </li>
-          ))}
-        </ul>
+        {!compact ? (
+          <ul className="cc__facts">
+            {facts.map((fact) => (
+              <li key={fact.label} className="cc__fact">
+                <Icon name={fact.icon} size={20} />
+                <span className="visually-hidden">{fact.label}: </span>
+                <span className="cc__fact-value">{fact.value || "—"}</span>
+              </li>
+            ))}
+          </ul>
+        ) : null}
 
         <span className="cc__cta" aria-hidden="true">
           View details

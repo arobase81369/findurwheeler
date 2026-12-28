@@ -11,19 +11,43 @@ function rowsOf(payload) {
   return payload.data;
 }
 
+
 const isUsable = (car) => Boolean(car.slug && car.title);
+
+/**
+ * Fleet / commercial "Tour" variants (e.g. Alto Tour H1, Wagon R Tour).
+ * Shown on brand pages only — hidden from home, /cars listing, compare and facets.
+ */
+export function isTourCar(car) {
+  const name = String(car?.title ?? car?.name ?? "");
+  const slug = String(car?.slug ?? "");
+  return /\btour\b/i.test(name) || /(^|-)tour(-|$)/i.test(slug);
+}
+
+export function withoutTourCars(cars) {
+  return (cars || []).filter((car) => !isTourCar(car));
+}
+
 
 /**
  * Every car (all pages). Used for facets, counts, similar cars and compare.
  * The API is paginated ({ page, per_page, total, pages, data }).
  */
-export async function getCars() {
+/**
+ * @param {{ includeTour?: boolean }} [options]
+ *   includeTour: true on brand pages so Tour fleet variants are listed there.
+ *   Default false — home, /cars facets, compare omit Tour models.
+ */
+export async function getCars(options = {}) {
+  const includeTour = Boolean(options.includeTour);
   const first = await apiGet("/cars");
   const pages = Math.min(Number(first?.pages) || 1, MAX_PAGES);
   const rest = await Promise.all(
     Array.from({ length: pages - 1 }, (_, i) => apiGet(`/cars?page=${i + 2}`)),
   );
-  return [first, ...rest].flatMap(rowsOf).map(toCar).filter(isUsable);
+  let cars = [first, ...rest].flatMap(rowsOf).map(toCar).filter(isUsable);
+  if (!includeTour) cars = withoutTourCars(cars);
+  return cars;
 }
 
 function matchesText(car, query) {
@@ -43,6 +67,8 @@ function matchesText(car, query) {
 export async function getCarsPage(filters) {
   const payload = await apiGet(`/cars${buildQuery(toApiParams(filters))}`);
   let cars = rowsOf(payload).map(toCar).filter(isUsable);
+  // Main listing never shows Tour fleet variants (those stay on brand pages).
+  cars = withoutTourCars(cars);
 
   let total = Number(payload.total);
   let pages = Number(payload.pages) || 1;

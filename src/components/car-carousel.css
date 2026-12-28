@@ -1,0 +1,169 @@
+/* Loaded by CarCarousel.jsx — guarantees 4-up layout without relying on globals append */
+
+.car-carousel {
+  position: relative;
+  width: 100%;
+  /* room for floating arrows */
+  padding-inline: 0;
+}
+
+.car-carousel__track {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: nowrap !important;
+  align-items: stretch;
+  gap: 16px;
+  width: 100%;
+  margin: 0;
+  padding: 8px 4px 16px;
+  list-style: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  box-sizing: border-box;
+}
+
+.car-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* Default mobile: ~1.15 cards peeking */
+.car-carousel__slide {
+  box-sizing: border-box;
+  flex: 0 0 78% !important;
+  width: 78% !important;
+  max-width: 78% !important;
+  min-width: 0 !important;
+  scroll-snap-align: start;
+  display: flex !important;
+}
+
+.car-carousel__slide > .cc {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+/* 2 columns */
+@media (min-width: 640px) {
+  .car-carousel__slide {
+    flex: 0 0 calc((100% - 16px) / 2) !important;
+    width: calc((100% - 16px) / 2) !important;
+    max-width: calc((100% - 16px) / 2) !important;
+  }
+}
+
+/* 3 columns */
+@media (min-width: 900px) {
+  .car-carousel__slide {
+    flex: 0 0 calc((100% - 32px) / 3) !important;
+    width: calc((100% - 32px) / 3) !important;
+    max-width: calc((100% - 32px) / 3) !important;
+  }
+}
+
+/* 4 columns — target desktop layout */
+@media (min-width: 1024px) {
+  .car-carousel__slide {
+    flex: 0 0 calc((100% - 48px) / 4) !important;
+    width: calc((100% - 48px) / 4) !important;
+    max-width: calc((100% - 48px) / 4) !important;
+  }
+}
+
+/* Always-visible circular arrows */
+.car-carousel__nav {
+  position: absolute;
+  top: 38%;
+  z-index: 6;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  color: #0f172a;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 0.14);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: opacity 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.car-carousel__nav:hover:not(:disabled) {
+  background: #f8fafc;
+  box-shadow: 0 10px 28px rgb(15 23 42 / 0.18);
+}
+
+.car-carousel__nav:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.car-carousel__nav--next {
+  right: 0;
+  transform: translate(40%, -50%);
+}
+
+.car-carousel__nav--prev {
+  left: 0;
+  transform: translate(-40%, -50%);
+}
+
+.car-carousel__icon--flip {
+  transform: scaleX(-1);
+}
+
+/* Compact carousel card — matches reference chrome (pills + View details) */
+.car-carousel .cc--compact {
+  height: 100%;
+}
+.car-carousel .cc--compact .cc__media {
+  aspect-ratio: 16 / 11;
+  background: linear-gradient(180deg, #e8edf3, #f3f4f6);
+}
+.car-carousel .cc--compact .cc__placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 100%;
+  color: #94a3b8;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+.car-carousel .cc--compact .cc__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 14px 16px 16px;
+  gap: 2px;
+}
+.car-carousel .cc--compact .cc__title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  color: #0f172a;
+}
+.car-carousel .cc--compact .cc__price {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.car-carousel .cc--compact .cc__price--missing {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #94a3b8;
+}
+.car-carousel .cc--compact .cc__cta {
+  margin-top: 12px;
+  min-height: 40px;
+  font-size: 0.875rem;
+}

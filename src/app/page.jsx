@@ -47,20 +47,80 @@ export default async function HomePage() {
   const facets = cars ? buildFacets(cars) : null;
   const featured = cars?.[0] ?? null;
 
+  const byPriceAsc = (a, b) => {
+    const pa = a.priceMin ?? a.priceMax ?? Number.POSITIVE_INFINITY;
+    const pb = b.priceMin ?? b.priceMax ?? Number.POSITIVE_INFINITY;
+    return pa - pb;
+  };
+
+  /** Title-case body labels so "sedan" and "Sedan" collapse into one tab. */
+  const prettyBody = (value) => {
+    const raw = String(value || "").trim();
+    if (!raw) return raw;
+    const lower = raw.toLowerCase();
+    const known = {
+      hatchback: "Hatchback",
+      sedan: "Sedan",
+      coupe: "Coupe",
+      suv: "SUV",
+      mpv: "MPV",
+      muv: "MUV",
+      "off-road suv": "Off-road SUV",
+      "pickup truck": "Pickup truck",
+      "electric suv": "Electric SUV",
+    };
+    if (known[lower]) return known[lower];
+    return raw.charAt(0).toUpperCase() + raw.slice(1);
+  };
+
+  /** Put preferred labels first (case-insensitive); keep relative order of the rest. */
+  const preferFirst = (items, preferred) => {
+    const rank = (value) => {
+      const i = preferred.findIndex((p) => p.toLowerCase() === String(value).toLowerCase());
+      return i === -1 ? preferred.length + 1 : i;
+    };
+    return [...items].sort((a, b) => rank(a.value ?? a.key) - rank(b.value ?? b.key));
+  };
+
   const bodyGroups = facets
-    ? facets.bodyTypes.map((o) => ({
-        key: o.value,
-        label: o.value,
-        href: hrefWith(NO_FILTERS, { bodyType: o.value }),
-        cars: cars.filter((c) => c.bodyType === o.value),
-      }))
+    ? (() => {
+        const merged = new Map();
+        for (const o of facets.bodyTypes) {
+          const label = prettyBody(o.value);
+          const key = label.toLowerCase();
+          const prev = merged.get(key);
+          const matched = cars.filter(
+            (c) => prettyBody(c.bodyType).toLowerCase() === key,
+          );
+          if (prev) {
+            prev.cars = matched.sort(byPriceAsc);
+            prev.count = matched.length;
+          } else {
+            merged.set(key, {
+              key: label,
+              label,
+              href: hrefWith(NO_FILTERS, { bodyType: o.value }),
+              cars: matched.sort(byPriceAsc),
+              count: matched.length,
+            });
+          }
+        }
+        return preferFirst([...merged.values()].map((g) => ({ value: g.label, ...g })), [
+          "Hatchback",
+          "SUV",
+          "Sedan",
+        ]).map(({ value: _v, count: _c, ...group }) => group);
+      })()
     : [];
   const fuelGroups = facets
-    ? facets.fuels.map((o) => ({
+    ? preferFirst(
+        facets.fuels.filter((o) => String(o.value).toLowerCase() !== "other"),
+        ["Petrol", "Diesel", "CNG", "Electric"],
+      ).map((o) => ({
         key: o.value,
         label: o.value,
         href: hrefWith(NO_FILTERS, { fuel: o.value }),
-        cars: cars.filter((c) => c.fuels.includes(o.value)),
+        cars: cars.filter((c) => c.fuels.includes(o.value)).sort(byPriceAsc),
       }))
     : [];
   const budgetGroups = cars
@@ -68,7 +128,7 @@ export default async function HomePage() {
         key: band.slug,
         label: band.label,
         href: hrefWith(NO_FILTERS, { budget: band.slug }),
-        cars: cars.filter((c) => inBudget(c, band)),
+        cars: cars.filter((c) => inBudget(c, band)).sort(byPriceAsc),
       }))
     : [];
 
@@ -177,6 +237,7 @@ export default async function HomePage() {
             linkLabel="View all cars"
             tabsLabel="Body type"
             groups={bodyGroups}
+            preferredKey="Hatchback"
             tone="light"
           />
           <TabbedCars
@@ -187,6 +248,7 @@ export default async function HomePage() {
             linkLabel="All fuel types"
             tabsLabel="Fuel type"
             groups={fuelGroups}
+            preferredKey="Petrol"
             tone="white"
           />
           <TabbedCars

@@ -13,6 +13,7 @@ import { StateMessage } from "@/components/StateMessage";
 import { OnRoadPriceSection } from "@/components/OnRoadPriceSection";
 import { VariantExplorer } from "@/components/VariantExplorer";
 import { VariantSpecsSection } from "@/components/VariantSpecsSection";
+import { LeadCta } from "@/components/LeadCta";
 import { getBrands, getCarDetail, getCars } from "@/lib/cars";
 import { toDetail } from "@/lib/detail-model";
 import { SITE } from "@/lib/site";
@@ -170,6 +171,15 @@ export default async function CarDetailPage({ params }) {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="container">
+        <LeadCta
+          carSlug={car.slug}
+          carTitle={car.title}
+          carId={car.id ? String(car.id) : undefined}
+          brand={car.brand}
+        />
       </div>
 
       <nav className="subnav" aria-label="On this page">

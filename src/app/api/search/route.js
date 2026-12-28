@@ -18,6 +18,7 @@ export async function GET(request) {
 
     const cars = (Array.isArray(data.cars) ? data.cars : [])
       .filter((car) => car?.slug)
+      .filter((car) => !/\btour\b/i.test(String(car.name ?? "")) && !/(^|-)tour(-|$)/i.test(String(car.slug ?? "")))
       .slice(0, 6)
       .map((car) => ({ slug: String(car.slug), title: toCarTitle(car.name, car.brand) }));
 

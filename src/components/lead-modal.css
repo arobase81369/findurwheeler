@@ -1,0 +1,210 @@
+/* Lead modal + brand CTA / floating buttons
+   Brand: navy #0F172A · green accent #16A34A / #15803D
+*/
+
+/* ---- Modal shell ------------------------------------------------------- */
+.lead-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.lead-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(15 23 42 / 0.55);
+  cursor: pointer;
+}
+
+.lead-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  max-height: min(90vh, 720px);
+  overflow: auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 24px 48px rgb(2 6 23 / 0.28);
+}
+
+.lead-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 24px 12px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.lead-modal__title {
+  margin: 0;
+  font-family: var(--font-heading, inherit);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.lead-modal__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: -8px -8px 0 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: #64748b;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.lead-modal__close:hover {
+  color: #0f172a;
+  background: #f1f5f9;
+}
+
+.lead-modal__body {
+  padding: 16px 24px 24px;
+}
+
+/* ---- Brand lead buttons ------------------------------------------------ */
+.lead-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 18px;
+  font-family: var(--font-body, inherit);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.15s ease;
+  white-space: nowrap;
+}
+
+.lead-btn:active {
+  transform: scale(0.98);
+}
+
+/* Primary — logo green */
+.lead-btn--primary {
+  background: #15803d;
+  color: #fff;
+  border-color: #15803d;
+  box-shadow: 0 4px 14px rgb(21 128 61 / 0.35);
+}
+
+.lead-btn--primary:hover {
+  background: #166534;
+  border-color: #166534;
+}
+
+/* Navy — logo mark colour */
+.lead-btn--navy {
+  background: #0f172a;
+  color: #fff;
+  border-color: #0f172a;
+  box-shadow: 0 4px 14px rgb(15 23 42 / 0.28);
+}
+
+.lead-btn--navy:hover {
+  background: #16233d;
+  border-color: #16233d;
+}
+
+/* Outline — green on soft fill */
+.lead-btn--outline {
+  background: #f0fdf4;
+  color: #15803d;
+  border-color: #bbf7d0;
+  box-shadow: 0 2px 8px rgb(15 23 42 / 0.06);
+}
+
+.lead-btn--outline:hover {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+/* Inline row under the section heading */
+.lead-cta__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Hide duplicate inline buttons on small screens — floating bar is enough */
+@media (max-width: 767px) {
+  .lead-cta__buttons--inline {
+    display: none;
+  }
+}
+
+/* ---- Floating action bar ----------------------------------------------- */
+.lead-fab {
+  position: fixed;
+  z-index: 90;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  max-width: calc(100vw - 24px);
+  padding: 10px 12px;
+  background: rgb(255 255 255 / 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  box-shadow: 0 12px 40px rgb(15 23 42 / 0.18);
+}
+
+.lead-fab .lead-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding-inline: 14px;
+  font-size: 0.8125rem;
+}
+
+@media (min-width: 640px) {
+  .lead-fab .lead-btn {
+    flex: 0 0 auto;
+    font-size: 0.9375rem;
+    padding-inline: 18px;
+  }
+}
+
+@media (min-width: 768px) {
+  .lead-fab {
+    bottom: 28px;
+    gap: 12px;
+    padding: 12px 14px;
+  }
+}
+
+/* Keep bar above compare bar if both present */
+body:has(.compare-bar) .lead-fab {
+  bottom: 72px;
+}
+
+@media (min-width: 768px) {
+  body:has(.compare-bar) .lead-fab {
+    bottom: 80px;
+  }
+}

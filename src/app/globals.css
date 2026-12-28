@@ -846,3 +846,103 @@ input[type="range"] { width: 100%; accent-color: var(--color-accent-strong); }
 /* 27. Standalone specifications & features section (variant dropdown) ------------------ */
 .variant-specs-section { display: grid; gap: var(--space-16); }
 .variant-specs-section__picker { max-width: 420px; }
+) var(--space-16); font-weight: 600; color: var(--color-navy); background: transparent; border: 0; border-radius: var(--radius-sm); }
+  .spec-categories__tab:hover { background: var(--color-bg); border-color: transparent; }
+  .spec-categories__tab.is-active { color: var(--color-white); background: var(--color-navy); }
+  .spec-categories__chevron { display: block; opacity: 0.6; }
+  .spec-categories__tab.is-active .spec-categories__chevron { opacity: 1; }
+  .spec-categories__panel { flex: 1; padding-top: 0; padding-left: var(--space-24); }
+}
+
+.spec-categories__rows { display: grid; grid-template-columns: 1fr; gap: 0; }
+.spec-categories__row { display: flex; justify-content: space-between; gap: var(--space-16); padding-block: var(--space-8); border-top: 1px solid var(--color-border); font-size: var(--text-sm); }
+.spec-categories__rows > li:first-child { border-top: 0; }
+@media (min-width: 640px) {
+  .spec-categories__rows { grid-template-columns: repeat(2, 1fr); column-gap: var(--space-24); }
+  .spec-categories__rows > li:nth-child(2) { border-top: 0; }
+}
+.spec-categories__label { color: var(--color-muted); }
+.spec-categories__value { font-weight: 600; text-align: right; }
+.spec-categories__row--check { justify-content: flex-start; gap: var(--space-8); color: var(--color-body); }
+.spec-categories__row--check svg { color: var(--color-accent-strong); flex: none; }
+
+/* 26. Per-variant "features included" list (replaces the old full accordion) ----------- */
+.variants__details-label { margin-bottom: var(--space-8); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--color-muted); }
+.variant-highlights { display: grid; grid-template-columns: 1fr; gap: var(--space-4) var(--space-24); font-size: var(--text-sm); color: var(--color-body); }
+@media (min-width: 640px) { .variant-highlights { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .variant-highlights { grid-template-columns: repeat(3, 1fr); } }
+.variant-highlights li { display: flex; align-items: flex-start; gap: var(--space-8); }
+.variant-highlights svg { flex: none; margin-top: 2px; color: var(--color-accent-strong); }
+
+/* 27. Standalone specifications & features section (variant dropdown) ------------------ */
+.variant-specs-section { display: grid; gap: var(--space-16); }
+.variant-specs-section__picker { max-width: 420px; }
+
+/* Lead modal -------------------------------------------------------------- */
+.lead-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-16);
+}
+.lead-modal__backdrop {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(15 23 42 / 0.55);
+  cursor: pointer;
+}
+.lead-modal__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 520px);
+  max-height: min(90vh, 720px);
+  overflow: auto;
+  background: var(--color-white);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 48px rgb(2 6 23 / 0.28);
+}
+.lead-modal__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-20) var(--space-24) var(--space-12);
+  border-bottom: 1px solid var(--color-border);
+}
+.lead-modal__title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: 600;
+  color: var(--color-navy);
+}
+.lead-modal__close {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin: -8px -8px 0 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--color-muted);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+.lead-modal__close:hover {
+  color: var(--color-navy);
+  background: var(--color-bg);
+}
+.lead-modal__body {
+  padding: var(--space-16) var(--space-24) var(--space-24);
+}
+.lead-cta__panel { display: none; } /* legacy inline panel unused with modal */

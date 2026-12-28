@@ -36,7 +36,7 @@ export default async function BrandPage({ params }) {
 
   let cars = null;
   try {
-    cars = (await getCars()).filter((car) => car.brandSlug === brand.slug);
+    cars = (await getCars({ includeTour: true })).filter((car) => car.brandSlug === brand.slug);
   } catch {
     cars = null;
   }
