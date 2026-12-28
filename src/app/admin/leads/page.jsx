@@ -1,0 +1,63 @@
+import { redirect } from "next/navigation";
+import { AdminShell } from "@/components/AdminShell";
+import { isAdmin, apiKey } from "@/lib/admin";
+import { getAdminLeads } from "@/lib/admin-api";
+
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Admin leads", robots: { index: false, follow: false } };
+
+export default async function AdminLeadsPage() {
+  if (!(await isAdmin())) redirect("/admin/login");
+
+  let leads = [];
+  let error = null;
+  if (!apiKey()) {
+    error = "Set FWY_API_KEY on the server to load leads.";
+  } else {
+    try {
+      leads = await getAdminLeads();
+    } catch (err) {
+      error = err.message;
+    }
+  }
+
+  return (
+    <AdminShell title="Leads">
+      <p className="section-header__text">
+        Enquiries stored in WordPress.{" "}
+        <a className="text-link" href="/api/admin/leads/export">Download CSV</a>
+      </p>
+      {error ? <p className="lead-form__status is-error">{error}</p> : null}
+      {leads.length ? (
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Type</th>
+                <th>Phone</th>
+                <th>Car</th>
+                <th>City</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {leads.map((row) => (
+                <tr key={row.id}>
+                  <td>{row.customer_name || "—"}</td>
+                  <td>{row.lead_type || "—"}</td>
+                  <td>{row.phone || "—"}</td>
+                  <td>{row.car_name || row.brand_name || "—"}</td>
+                  <td>{row.city || "—"}</td>
+                  <td>{row.status || "new"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : !error ? (
+        <p>No leads yet.</p>
+      ) : null}
+    </AdminShell>
+  );
+}

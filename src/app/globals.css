@@ -897,3 +897,16 @@ input[type="range"] { width: 100%; accent-color: var(--color-accent-strong); }
 .dealer-card__meta { font-size: var(--text-sm); color: var(--color-muted); }
 .dealer-card__brands { font-size: var(--text-sm); font-weight: 600; }
 .dealer-card__actions { display: flex; flex-wrap: wrap; gap: var(--space-8); margin-top: auto; padding-top: var(--space-8); }
+
+/* Admin ------------------------------------------------------------------- */
+.admin-login { max-width: 420px; }
+.admin-bar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-16); margin-bottom: var(--space-24); }
+.admin-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-16); font-weight: 600; }
+.admin-stats { display: grid; gap: var(--space-16); margin-bottom: var(--space-24); }
+@media (min-width: 768px) { .admin-stats { grid-template-columns: repeat(3, 1fr); } }
+.admin-stat { font-family: var(--font-heading); font-size: var(--text-2xl); font-weight: 600; }
+.admin-type-list { display: flex; flex-wrap: wrap; gap: var(--space-12); margin-top: var(--space-16); }
+.admin-table-wrap { overflow-x: auto; background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius-lg); }
+.admin-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.admin-table th, .admin-table td { padding: var(--space-12) var(--space-16); text-align: left; border-bottom: 1px solid var(--color-border); }
+.admin-table th { font-size: 0.75rem; letter-spacing: 0.04em; text-transform: uppercase; color: var(--color-muted); }
