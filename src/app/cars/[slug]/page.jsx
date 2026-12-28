@@ -15,6 +15,7 @@ import { VariantExplorer } from "@/components/VariantExplorer";
 import { VariantSpecsSection } from "@/components/VariantSpecsSection";
 import { LeadCta } from "@/components/LeadCta";
 import { getBrands, getCarDetail, getCars } from "@/lib/cars";
+import { getDealers } from "@/lib/dealers";
 import { toDetail } from "@/lib/detail-model";
 import { SITE } from "@/lib/site";
 
@@ -70,10 +71,8 @@ export async function generateMetadata({ params }) {
 function Fact({ icon, label, children }) {
   return (
     <div className="facts__item">
-      <dt>
-        <Icon name={icon} size={16} />
-        {label}
-      </dt>
+      <span className="facts__icon" aria-hidden="true"><Icon name={icon} size={18} /></span>
+      <dt>{label}</dt>
       <dd>{children}</dd>
     </div>
   );
@@ -86,10 +85,25 @@ export default async function CarDetailPage({ params }) {
   const { cars, car } = await loadCar(slug);
   if (!car) notFound();
 
-  const [rawDetail, brands] = await Promise.all([getCarDetail(car.id), getBrands().catch(() => [])]);
+  const [rawDetail, brands, allDealers] = await Promise.all([
+    getCarDetail(car.id),
+    getBrands().catch(() => []),
+    getDealers().catch(() => []),
+  ]);
   const detail = toDetail(rawDetail);
   const colorNote = detail.colors.length === 1 ? "1 colour available" : `${detail.colors.length} colours available`;
   const brand = brands.find((b) => b.slug === car.brandSlug) ?? null;
+  const brandName = (brand?.name || car.brand || "").toLowerCase();
+  const matchedDealers = brandName
+    ? allDealers.filter((dealer) =>
+        dealer.brands.some((item) => {
+          const value = item.toLowerCase().trim();
+          if (value.length < 3) return false;
+          return value.includes(brandName) || brandName.includes(value);
+        }),
+      )
+    : [];
+  const dealers = (matchedDealers.length ? matchedDealers : allDealers).slice(0, 4);
 
   const sameBody = car.bodyType ? cars.filter((c) => c.slug !== car.slug && c.bodyType === car.bodyType) : [];
   const similar = (sameBody.length ? sameBody : cars.filter((c) => c.slug !== car.slug && car.brandSlug && c.brandSlug === car.brandSlug)).slice(0, 4);
@@ -108,6 +122,7 @@ export default async function CarDetailPage({ params }) {
     { id: "specs", label: "Specifications", show: detail.specs.length > 0 },
     { id: "features", label: "Features", show: detail.features.length > 0 },
     { id: "faqs", label: "FAQs", show: detail.faqs.length > 0 },
+    { id: "dealers", label: "Dealers", show: true },
     { id: "similar", label: "Similar cars", show: similar.length > 0 },
   ].filter((s) => s.show);
 
@@ -165,17 +180,14 @@ export default async function CarDetailPage({ params }) {
               <CompareToggle slug={car.slug} title={car.title} size="lg" />
               <ShareButton title={car.title} />
             </div>
+            <LeadCta
+              carSlug={car.slug}
+              carTitle={car.title}
+              carId={car.id ? String(car.id) : undefined}
+              brand={car.brand}
+            />
           </div>
         </div>
-      </div>
-
-      <div className="container">
-        <LeadCta
-          carSlug={car.slug}
-          carTitle={car.title}
-          carId={car.id ? String(car.id) : undefined}
-          brand={car.brand}
-        />
       </div>
 
       <nav className="subnav" aria-label="On this page">
@@ -351,6 +363,42 @@ export default async function CarDetailPage({ params }) {
             </div>
           </section>
         ) : null}
+
+        <section id="dealers" className="detail-section" aria-labelledby="dealers-title">
+          <h2 id="dealers-title" className="section-header__title">
+            {matchedDealers.length ? `${brand?.name || car.brand} dealers` : "Dealers"}
+          </h2>
+          <p className="section-header__text">
+            {matchedDealers.length
+              ? "Dealerships that list this brand."
+              : "No dealer is tagged with this brand yet. These are other dealers on FindUrWheeler."}
+          </p>
+          {dealers.length ? (
+            <ul className="detail-dealers">
+              {dealers.map((dealer) => (
+                <li key={dealer.id} className="detail-dealer">
+                  <span className="detail-dealer__icon" aria-hidden="true"><Icon name="building" size={18} /></span>
+                  <div>
+                    <p className="detail-dealer__name">{dealer.name}</p>
+                    <p className="detail-dealer__meta">
+                      <Icon name="pin" size={14} />
+                      {[dealer.city, dealer.state].filter(Boolean).join(", ") || "Location not listed"}
+                    </p>
+                    {dealer.phone ? (
+                      <a className="detail-dealer__meta" href={`tel:${dealer.phone}`}>
+                        <Icon name="phone" size={14} />
+                        {dealer.phone}
+                      </a>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="section-header__text">No dealers have been added yet.</p>
+          )}
+          <Link href="/dealers" className="btn btn--secondary btn--sm">Find a dealer</Link>
+        </section>
 
         {similar.length > 0 ? (
           <section id="similar" className="detail-section" aria-labelledby="similar-title">

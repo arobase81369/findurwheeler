@@ -154,7 +154,7 @@ export default async function HomePage() {
             </p>
 
             <div className="hero__search">
-              <SearchBox variant="hero" placeholder="Search by car name or brand" />
+              <SearchBox variant="hero" placeholder="Search cars" />
             </div>
 
             {quick.length > 0 ? (
