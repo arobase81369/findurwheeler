@@ -205,12 +205,6 @@ export default async function CarDetailPage({ params }) {
               <CompareToggle slug={car.slug} title={car.title} size="lg" />
               <ShareButton title={car.title} />
             </div>
-            <LeadCta
-              carSlug={car.slug}
-              carTitle={car.title}
-              carId={car.id ? String(car.id) : undefined}
-              brand={car.brand}
-            />
           </div>
         </div>
       </div>
@@ -246,6 +240,14 @@ export default async function CarDetailPage({ params }) {
             {brand?.country ? <Fact icon="building" label="Brand origin">{brand.country}</Fact> : null}
           </dl>
         </section>
+
+        <LeadCta
+          carSlug={car.slug}
+          carTitle={car.title}
+          carId={car.id ? String(car.id) : undefined}
+          brand={car.brand}
+          priceLabel={car.priceLabel}
+        />
 
         {(detail.highlights.length > 0 || detail.pros.length > 0 || detail.cons.length > 0) ? (
           <section className="detail-section" aria-labelledby="highlights-title">

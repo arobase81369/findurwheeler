@@ -175,6 +175,10 @@
   box-shadow: 0 12px 40px rgb(15 23 42 / 0.18);
 }
 
+.lead-fab__price { display: none; max-width: 38%; font-size: 0.82rem; font-weight: 700; line-height: 1.2; color: #15803d; }
+@media (min-width: 480px) { .lead-fab__price { display: block; } }
+@media (max-width: 479px) { .lead-fab .lead-btn--navy { display: none; } }
+
 .lead-fab .lead-btn {
   flex: 1 1 auto;
   min-width: 0;

@@ -7,7 +7,7 @@ import { LeadModal } from "./LeadModal";
  * Car-detail lead CTAs — floating bar with brand-coloured buttons.
  * Opens the enquiry form in a centered modal.
  */
-export function LeadCta({ carSlug: _carSlug, carTitle, carId, brand }) {
+export function LeadCta({ carSlug: _carSlug, carTitle, carId, brand, priceLabel }) {
   const [active, setActive] = useState(null);
   const close = useCallback(() => setActive(null), []);
 
@@ -43,6 +43,7 @@ export function LeadCta({ carSlug: _carSlug, carTitle, carId, brand }) {
 
       {/* Floating action bar — always visible while on the car page */}
       <div className="lead-fab" role="group" aria-label="Quick enquiry">
+        {priceLabel ? <span className="lead-fab__price">{priceLabel}</span> : null}
         {options.map((opt) => (
           <button
             key={opt.type}
