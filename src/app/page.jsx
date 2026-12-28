@@ -14,6 +14,7 @@ import { getBrands, getCars, getUpcomingCars } from "@/lib/cars";
 import { getNews } from "@/lib/news";
 import { BUDGETS, buildFacets, inBudget } from "@/lib/facets";
 import { hrefWith } from "@/lib/listing";
+import { SITE } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -142,6 +143,23 @@ export default async function HomePage() {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: SITE.name,
+            url: SITE.url,
+            description: SITE.description,
+            potentialAction: {
+              "@type": "SearchAction",
+              target: `${SITE.url}/cars?q={search_term_string}`,
+              "query-input": "required name=search_term_string",
+            },
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       {/* Hero */}
       <section className="hero" aria-labelledby="hero-title">
         <div className="container hero__inner">

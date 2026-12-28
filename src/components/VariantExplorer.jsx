@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useId, useMemo, useState } from "react";
+import { Fragment, useEffect, useId, useMemo, useState } from "react";
 import { CarTabs } from "./CarTabs";
 import { Icon } from "./Icon";
 
@@ -27,6 +27,7 @@ export function VariantExplorer({ title, variants }) {
   const [transmission, setTransmission] = useState("all");
   const [selected, setSelected] = useState(() => variants.slice(0, 2).map((v) => v.id));
   const [onlyDiff, setOnlyDiff] = useState(false);
+  const [compareOpen, setCompareOpen] = useState(false);
 
   const exShowroom = variants.every((v) => !v.priceType || v.priceType === "ex_showroom") && variants.some((v) => v.priceType);
   const priceLabel = exShowroom ? "Price (ex-showroom)" : "Price";
@@ -205,6 +206,20 @@ export function VariantExplorer({ title, variants }) {
   const shownMain = mainRows.filter((row) => keep(row.values));
   const shownGroups = groupRows.map((g) => ({ ...g, rows: g.rows.filter((row) => keep(row.values)) })).filter((g) => g.rows.length > 0);
 
+  useEffect(() => {
+    if (!compareOpen) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event) => {
+      if (event.key === "Escape") setCompareOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [compareOpen]);
+
   return (
     <div className="variants">
       <p className="pill-label">Variants &amp; prices</p>
@@ -251,20 +266,27 @@ export function VariantExplorer({ title, variants }) {
         renderList(fuelGroups[0].items)
       )}
 
-      <div className="variant-compare">
-        <div className="variant-compare__header">
-          <h3 className="variant-compare__title">Compare variants</h3>
-          <p className="variant-compare__hint">
-            {compareVariants.length === 0
-              ? `Select up to ${MAX_COMPARE} variants above using their checkbox or Compare button.`
-              : `${compareVariants.length} of ${MAX_COMPARE} selected.`}
-          </p>
-        </div>
+      <button
+        type="button"
+        className="variant-compare-fab"
+        onClick={() => setCompareOpen(true)}
+        disabled={compareVariants.length < 2}
+      >
+        <Icon name="compare" size={16} />
+        Compare {compareVariants.length > 0 ? `(${compareVariants.length})` : "variants"}
+      </button>
 
-        {compareVariants.length < 2 ? (
-          <p className="variants__empty">Select at least 2 variants to compare them.</p>
-        ) : (
-          <>
+      {compareOpen ? (
+        <div className="variant-modal" role="presentation">
+          <button type="button" className="variant-modal__backdrop" aria-label="Close comparison" onClick={() => setCompareOpen(false)} />
+          <div className="variant-modal__dialog" role="dialog" aria-modal="true" aria-labelledby={`${uid}-compare-title`}>
+            <div className="variant-modal__header">
+              <div>
+                <h3 id={`${uid}-compare-title`} className="variant-compare__title">Compare variants</h3>
+                <p className="variant-compare__hint">{compareVariants.length} of {MAX_COMPARE} selected.</p>
+              </div>
+              <button type="button" className="variant-modal__close" aria-label="Close" onClick={() => setCompareOpen(false)}>×</button>
+            </div>
             <button
               type="button"
               className="btn btn--secondary btn--sm variant-compare__toggle"
@@ -274,16 +296,13 @@ export function VariantExplorer({ title, variants }) {
               <Icon name={onlyDiff ? "check" : "sliders"} size={16} />
               {onlyDiff ? "Showing differences only" : "Show differences only"}
             </button>
-
             <div className="spec-table-wrap" role="region" aria-label="Variant comparison" tabIndex={0}>
               <table className="spec-table">
                 <thead>
                   <tr>
                     <th scope="col">Specification</th>
                     {compareVariants.map((v) => (
-                      <th key={v.id} scope="col">
-                        {v.name}
-                      </th>
+                      <th key={v.id} scope="col">{v.name}</th>
                     ))}
                   </tr>
                 </thead>
@@ -301,9 +320,7 @@ export function VariantExplorer({ title, variants }) {
                   {shownGroups.map((group) => (
                     <Fragment key={group.name}>
                       <tr className="spec-table__group">
-                        <th scope="colgroup" colSpan={compareVariants.length + 1}>
-                          {group.name}
-                        </th>
+                        <th scope="colgroup" colSpan={compareVariants.length + 1}>{group.name}</th>
                       </tr>
                       {group.rows.map((row) => (
                         <tr key={`${group.name}-${row.label}`}>
@@ -323,9 +340,9 @@ export function VariantExplorer({ title, variants }) {
                 </tbody>
               </table>
             </div>
-          </>
-        )}
-      </div>
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

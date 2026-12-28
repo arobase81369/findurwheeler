@@ -126,8 +126,33 @@ export default async function CarDetailPage({ params }) {
     { id: "similar", label: "Similar cars", show: similar.length > 0 },
   ].filter((s) => s.show);
 
+  const carLd = {
+    "@context": "https://schema.org",
+    "@type": "Car",
+    name: car.title,
+    brand: car.brand ? { "@type": "Brand", name: car.brand } : undefined,
+    image: car.image || undefined,
+    description: detail.description || undefined,
+    url: `${SITE.url}/cars/${car.slug}`,
+    vehicleModelDate: car.modelYear || undefined,
+    bodyType: car.bodyType || undefined,
+    fuelType: car.fuels.length ? car.fuels.join(", ") : undefined,
+    vehicleTransmission: car.transmissions.length ? car.transmissions.join(", ") : undefined,
+    seatingCapacity: car.seats || undefined,
+    offers: car.priceMin != null
+      ? {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          lowPrice: car.priceMin,
+          highPrice: car.priceMax ?? car.priceMin,
+          availability: "https://schema.org/InStock",
+        }
+      : undefined,
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(carLd).replace(/</g, "\\u003c") }} />
       <div className="container detail-top">
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "New Cars", href: "/cars" }, { label: car.title }]} />
 

@@ -3,16 +3,26 @@
 import { useId, useState } from "react";
 import { Icon } from "./Icon";
 
+function isYes(row) {
+  if (row.bool === true) return true;
+  const value = String(row.value ?? "").trim().toLowerCase();
+  return value === "true" || value === "yes" || value === "available";
+}
+
+function isNo(row) {
+  if (row.bool === false) return true;
+  const value = String(row.value ?? "").trim().toLowerCase();
+  return value === "false" || value === "no" || value === "not available";
+}
+
 /**
- * Specification categories with a side nav on desktop (like General/Engine/Dimensions/...)
- * and a horizontal scrolling tab row on mobile. Only categories with at least one visible
- * row are shown; the first one is selected by default.
+ * Specification categories with a sticky side nav and a scrolling panel.
  * @param {{ groups: { name: string, rows: { label: string, value: string, bool: boolean | null }[] }[] }} props
  */
 export function SpecCategories({ groups }) {
   const uid = useId();
   const visibleGroups = groups
-    .map((group) => ({ ...group, rows: group.rows.filter((row) => row.bool !== false) }))
+    .map((group) => ({ ...group, rows: group.rows.filter((row) => !isNo(row)) }))
     .filter((group) => group.rows.length > 0);
 
   const [selected, setSelected] = useState(0);
@@ -61,7 +71,7 @@ export function SpecCategories({ groups }) {
       >
         <ul className="spec-categories__rows">
           {active.rows.map((row) =>
-            row.bool === true ? (
+            isYes(row) ? (
               <li key={row.label} className="spec-categories__row spec-categories__row--check">
                 <Icon name="check" size={16} />
                 <span>{row.label}</span>

@@ -27,15 +27,17 @@ export const metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
+  robots: { index: true, follow: true },
   openGraph: {
     type: "website",
     siteName: SITE.name,
     locale: "en_IN",
+    url: SITE.url,
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
   },
   twitter: {
-    card: "summary",
+    card: "summary_large_image",
     title: `${SITE.name} — ${SITE.tagline}`,
     description: SITE.description,
   },
