@@ -3,6 +3,7 @@ import { AdminShell } from "@/components/AdminShell";
 import { isAdmin, apiKey } from "@/lib/admin";
 import { getAdminLeads } from "@/lib/admin-api";
 import { LeadStatusSelect } from "@/components/LeadStatusSelect";
+import { LeadFollowUp } from "@/components/LeadFollowUp";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin leads", robots: { index: false, follow: false } };
@@ -39,7 +40,7 @@ export default async function AdminLeadsPage() {
                 <th>Phone</th>
                 <th>Car</th>
                 <th>City</th>
-                <th>Status</th>
+                <th>Status</th><th>Follow-up</th>
               </tr>
             </thead>
             <tbody>
@@ -51,6 +52,7 @@ export default async function AdminLeadsPage() {
                   <td>{row.car_name || row.brand_name || "—"}</td>
                   <td>{row.city || "—"}</td>
                   <td><LeadStatusSelect id={row.id} status={row.lead_status || row.status} /></td>
+                  <td><LeadFollowUp id={row.id} followUpAt={row.follow_up_at} assignedTo={row.assigned_to} /></td>
                 </tr>
               ))}
             </tbody>

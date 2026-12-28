@@ -20,6 +20,7 @@ export function AdminShell({ children, title }) {
           <Link href="/admin">Dashboard</Link>
           <Link href="/admin/leads">Leads</Link>
           <Link href="/admin/dealers">Dealers</Link>
+          <Link href="/admin/users">Customers</Link>
           <button type="button" className="text-button" onClick={logout}>Sign out</button>
         </nav>
       </div>

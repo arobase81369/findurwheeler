@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { isAdmin } from "@/lib/admin";
 import { getDealers } from "@/lib/dealers";
+import { DealerForm } from "@/components/DealerForm";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin dealers", robots: { index: false, follow: false } };
@@ -19,6 +20,7 @@ export default async function AdminDealersPage() {
 
   return (
     <AdminShell title="Dealers">
+      <DealerForm />
       <p className="section-header__text">
         Active dealers from WordPress. Public locator is at <a className="text-link" href="/dealers">/dealers</a>.
       </p>

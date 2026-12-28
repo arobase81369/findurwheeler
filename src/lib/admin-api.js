@@ -48,3 +48,32 @@ export async function getDashboard() {
 export async function updateLead(id, body) {
   return adminFetch(`/leads/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 }
+
+export async function adminWrite(path, method, body) {
+  const response = await fetch(`${API_BASE}${path}`, {
+    method,
+    headers: headers(true),
+    body: JSON.stringify(body),
+    cache: "no-store",
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(payload?.message || `Request failed (${response.status})`);
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
+}
+
+export async function getAdminUsers() {
+  const payload = await adminGet("/users");
+  return Array.isArray(payload?.data) ? payload.data : [];
+}
+
+export async function createDealer(body) {
+  return adminWrite("/dealers", "POST", body);
+}
+
+export async function updateDealer(id, body) {
+  return adminWrite(`/dealers/${id}`, "PATCH", body);
+}
