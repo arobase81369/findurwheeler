@@ -13,6 +13,7 @@ export const NAV_LINKS = [
   { label: "New Cars", href: "/cars" },
   { label: "Upcoming Cars", href: "/upcoming-cars" },
   { label: "Brands", href: "/brands" },
+  { label: "Dealers", href: "/dealers" },
   { label: "Compare", href: "/compare" },
   { label: "News", href: "/news" },
 ];

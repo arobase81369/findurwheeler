@@ -1,0 +1,46 @@
+import { Breadcrumb } from "@/components/Breadcrumb";
+import { DealerLocator } from "@/components/DealerLocator";
+import { RefreshButton } from "@/components/RefreshButton";
+import { StateMessage } from "@/components/StateMessage";
+import { getDealers } from "@/lib/dealers";
+
+export const revalidate = 300;
+
+export const metadata = {
+  title: "Find a Dealer — Nearby Showrooms",
+  description: "Search authorised dealers by city, state, PIN code or brand and send an enquiry.",
+  alternates: { canonical: "/dealers" },
+};
+
+export default async function DealersPage() {
+  let dealers = null;
+  try {
+    dealers = await getDealers();
+  } catch {
+    dealers = null;
+  }
+
+  return (
+    <section className="container page-section">
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Dealers" }]} />
+      <div className="section-header">
+        <h1 className="section-header__title">Find a dealer</h1>
+        <p className="section-header__text">
+          Search showrooms by city, state, PIN code or brand. Coordinates are not on every record yet — map links use the address.
+        </p>
+      </div>
+
+      {dealers === null ? (
+        <StateMessage
+          title="Something went wrong while loading dealers."
+          text="Please try again in a moment."
+          action={<RefreshButton />}
+        />
+      ) : dealers.length === 0 ? (
+        <StateMessage title="No dealers found" text="No active dealers are available right now." />
+      ) : (
+        <DealerLocator dealers={dealers} />
+      )}
+    </section>
+  );
+}
