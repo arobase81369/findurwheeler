@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { isAdmin, apiKey } from "@/lib/admin";
 import { getAdminLeads } from "@/lib/admin-api";
+import { LeadStatusSelect } from "@/components/LeadStatusSelect";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin leads", robots: { index: false, follow: false } };
@@ -49,7 +50,7 @@ export default async function AdminLeadsPage() {
                   <td>{row.phone || "—"}</td>
                   <td>{row.car_name || row.brand_name || "—"}</td>
                   <td>{row.city || "—"}</td>
-                  <td>{row.status || "new"}</td>
+                  <td><LeadStatusSelect id={row.id} status={row.lead_status || row.status} /></td>
                 </tr>
               ))}
             </tbody>
