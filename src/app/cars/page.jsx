@@ -5,6 +5,7 @@ import { Breadcrumb } from "@/components/Breadcrumb";
 import { CarCard } from "@/components/CarCard";
 import { CarGridSkeleton } from "@/components/CarSkeleton";
 import { FilterPanel } from "@/components/FilterPanel";
+import { PageBanner } from "@/components/PageBanner";
 import { Icon } from "@/components/Icon";
 import { Pagination } from "@/components/Pagination";
 import { RefreshButton } from "@/components/RefreshButton";
@@ -110,13 +111,19 @@ export default async function CarsPage({ searchParams }) {
   const key = JSON.stringify(filters);
 
   return (
-    <section className="container page-section">
+    <>
+      <PageBanner
+        eyebrow="New cars"
+        title="New cars in India"
+        text="Filter by budget, brand, fuel and body type. Prices stay low to high unless you change the sort."
+      />
+      <section className="container page-section">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "New Cars" }]} />
 
       <div className="listing-head">
         <div>
-          <h1 className="section-header__title">New cars in India</h1>
-          <p className="section-header__text">Filter by budget, brand, fuel and more. Open a car for full details.</p>
+          <h2 className="section-header__title">Browse the list</h2>
+          <p className="section-header__text">Open a car for price, mileage and a test drive request.</p>
         </div>
 
         <form action="/cars" method="get" role="search" className="listing-search">
@@ -143,6 +150,27 @@ export default async function CarsPage({ searchParams }) {
         </form>
       </div>
 
+      <nav className="filter-chips" aria-label="Quick filters">
+        {facets.bodyTypes.slice(0, 6).map((option) => (
+          <Link
+            key={option.value}
+            href={hrefWith(filters, { bodyType: filters.bodyType === option.value ? "" : option.value })}
+            className={`filter-chips__item${filters.bodyType === option.value ? " is-current" : ""}`}
+          >
+            {option.value}
+          </Link>
+        ))}
+        {facets.fuels.slice(0, 4).map((option) => (
+          <Link
+            key={option.value}
+            href={hrefWith(filters, { fuel: filters.fuel === option.value ? "" : option.value })}
+            className={`filter-chips__item${filters.fuel === option.value ? " is-current" : ""}`}
+          >
+            {option.value}
+          </Link>
+        ))}
+      </nav>
+
       <div className="listing">
         <aside className="listing__filters" aria-label="Filters">
           <FilterPanel filters={filters} facets={facets} brands={brands} />
@@ -156,5 +184,6 @@ export default async function CarsPage({ searchParams }) {
         </div>
       </div>
     </section>
+    </>
   );
 }

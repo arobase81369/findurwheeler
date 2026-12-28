@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { PageBanner } from "@/components/PageBanner";
 import { RefreshButton } from "@/components/RefreshButton";
 import { StateMessage } from "@/components/StateMessage";
 import { UpcomingCard } from "@/components/UpcomingCard";
@@ -18,10 +19,12 @@ export default async function UpcomingCarsPage() {
   const { ok, cars } = await getUpcomingCars();
 
   return (
-    <section className="container page-section">
+    <>
+      <PageBanner eyebrow="Launches" title="Upcoming cars in India" text="Dates and prices stay marked as expected until they are announced." />
+      <section className="container page-section">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Upcoming Cars" }]} />
       <div className="section-header">
-        <h1 className="section-header__title">Upcoming cars in India</h1>
+        <h2 className="section-header__title">Expected launches</h2>
         <p className="section-header__text">
           Launch dates and prices stay marked as expected until they are announced.
         </p>
@@ -45,5 +48,6 @@ export default async function UpcomingCarsPage() {
         </ul>
       )}
     </section>
+    </>
   );
 }

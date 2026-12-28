@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { CarCard } from "@/components/CarCard";
+import { CarSlides } from "@/components/CarSlides";
 import { CompareToggle } from "@/components/CompareToggle";
 import { FaqList, FeatureGroups, SpecGroups } from "@/components/DetailSections";
 import { EmiCalculator } from "@/components/EmiCalculator";
@@ -117,12 +117,8 @@ export default async function CarDetailPage({ params }) {
         <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "New Cars", href: "/cars" }, { label: car.title }]} />
 
         <div className="detail">
-          <div className="detail__media">
-            {car.image ? (
-              <Image src={car.image} alt={car.title} fill sizes="(min-width: 1024px) 60vw, 100vw" className="detail__img" />
-            ) : (
-              <span className="car-card__placeholder">Image not available</span>
-            )}
+          <div className="detail__media-col">
+            <CarSlides images={[car.image].filter(Boolean)} title={car.title} />
           </div>
 
           <div className="detail__summary">

@@ -88,6 +88,7 @@ export function LeadModal({
             showCity
             showState={type === "test_drive" || type === "dealer"}
             showAlternatePhone={type === "test_drive"}
+            showPreferredDate={type === "test_drive"}
             compact
             title=""
           />

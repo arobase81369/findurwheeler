@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getBrands } from "@/lib/cars";
 import { COMPANY_LINKS, FOOTER_COLUMNS, SITE, SOCIAL_LINKS } from "@/lib/site";
 import { Icon } from "./Icon";
+import { Logo } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
 
 function LinkColumn({ title, links }) {
@@ -42,13 +43,8 @@ export async function Footer() {
 
       <div className="container site-footer__main">
         <div className="site-footer__about">
-          <Link href="/" className="logo logo--footer" aria-label={`${SITE.name} home`}>
-            <span className="logo__mark" aria-hidden="true">
-              FW
-            </span>
-            <span className="logo__text">
-              FindUr<span>Wheeler</span>
-            </span>
+          <Link href="/" aria-label={`${SITE.name} home`}>
+            <Logo className="logo--footer" />
           </Link>
           <p className="site-footer__text">{SITE.footerText}</p>
 

@@ -1,5 +1,6 @@
 import { Breadcrumb } from "@/components/Breadcrumb";
 import { NewsCard } from "@/components/NewsCards";
+import { PageBanner } from "@/components/PageBanner";
 import { RefreshButton } from "@/components/RefreshButton";
 import { StateMessage } from "@/components/StateMessage";
 import { getNews } from "@/lib/news";
@@ -16,10 +17,12 @@ export default async function NewsPage() {
   const { ok, articles } = await getNews();
 
   return (
-    <section className="container page-section">
+    <>
+      <PageBanner eyebrow="News" title="Automotive news" text="Launches, reviews and the stories shaping the Indian car market." />
+      <section className="container page-section">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "News" }]} />
       <div className="section-header">
-        <h1 className="section-header__title">Automotive news</h1>
+        <h2 className="section-header__title">Latest stories</h2>
         <p className="section-header__text">Launches, reviews and the stories shaping the Indian car market.</p>
       </div>
 
@@ -37,5 +40,6 @@ export default async function NewsPage() {
         </ul>
       )}
     </section>
+    </>
   );
 }

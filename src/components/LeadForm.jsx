@@ -23,6 +23,7 @@ const IDLE = { status: "idle", message: "" };
  *   showCity?: boolean,
  *   showState?: boolean,
  *   showAlternatePhone?: boolean,
+ *   showPreferredDate?: boolean,
  *   compact?: boolean,
  * }} props
  */
@@ -40,6 +41,7 @@ export function LeadForm({
   showCity = false,
   showState = false,
   showAlternatePhone = false,
+  showPreferredDate = false,
   compact = false,
 }) {
   const id = useId();
@@ -50,6 +52,7 @@ export function LeadForm({
   const [message, setMessage] = useState("");
   const [city, setCity] = useState("");
   const [state, setStateField] = useState("");
+  const [preferredDate, setPreferredDate] = useState("");
   const [honeypot, setHoneypot] = useState("");
   const [formState, setFormState] = useState(IDLE);
   const loading = formState.status === "loading";
@@ -84,7 +87,9 @@ export function LeadForm({
           email,
           phone,
           alternate_phone: showAlternatePhone ? alternatePhone : undefined,
-          message,
+          message: [message, showPreferredDate && preferredDate ? `Preferred date: ${preferredDate}` : ""]
+            .filter(Boolean)
+            .join("\n"),
           city: showCity ? city : undefined,
           state: showState ? state : undefined,
           car_id: carId,
@@ -108,6 +113,7 @@ export function LeadForm({
         setMessage("");
         setCity("");
         setStateField("");
+        setPreferredDate("");
         setFormState({
           status: "success",
           message: json.message || "Thank you. We have received your enquiry and will get back to you soon.",
@@ -251,6 +257,26 @@ export function LeadForm({
                 value={state}
                 onChange={(e) => {
                   setStateField(e.target.value);
+                  resetStatus();
+                }}
+                disabled={loading}
+              />
+            </div>
+          ) : null}
+
+          {showPreferredDate ? (
+            <div className="field">
+              <label className="field__label" htmlFor={`${id}-date`}>
+                Preferred date
+              </label>
+              <input
+                id={`${id}-date`}
+                className="field__control"
+                name="preferred_date"
+                type="date"
+                value={preferredDate}
+                onChange={(e) => {
+                  setPreferredDate(e.target.value);
                   resetStatus();
                 }}
                 disabled={loading}

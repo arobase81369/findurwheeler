@@ -2,6 +2,7 @@ import { Inter, Poppins } from "next/font/google";
 import { CompareBar } from "@/components/CompareBar";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { MobileDock } from "@/components/MobileDock";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -55,6 +56,7 @@ export default function RootLayout({ children }) {
         <main id="main">{children}</main>
         <Footer />
         <CompareBar />
+        <MobileDock />
       </body>
     </html>
   );

@@ -6,7 +6,6 @@ import { Icon } from "@/components/Icon";
 import { StateMessage } from "@/components/StateMessage";
 import { getBrand, getCars } from "@/lib/cars";
 import { countBy } from "@/lib/facets";
-import { initials } from "@/lib/format";
 import { hrefWith } from "@/lib/listing";
 
 export const revalidate = 300;
@@ -49,12 +48,12 @@ export default async function BrandPage({ params }) {
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Brands", href: "/brands" }, { label: brand.name }]} />
 
       <header className="brand-hero">
-        <span className="brand-hero__logo" aria-hidden="true">
+        <span className={`brand-hero__logo${brand.logo ? "" : " brand-card__logo--word"}`} aria-hidden="true">
           {brand.logo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={brand.logo} alt="" />
           ) : (
-            initials(brand.name)
+            <span className="brand-card__word">{brand.name}</span>
           )}
         </span>
         <div>

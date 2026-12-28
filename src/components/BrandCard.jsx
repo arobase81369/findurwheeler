@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { initials } from "@/lib/format";
 
 /**
  * variant "tile": centred round logo with the name underneath (home page).
@@ -7,13 +6,13 @@ import { initials } from "@/lib/format";
  */
 export function BrandCard({ brand, variant = "row" }) {
   const logo = (
-    <span className="brand-card__logo" aria-hidden="true">
+    <span className={`brand-card__logo${brand.logo ? "" : " brand-card__logo--word"}`} aria-hidden="true">
       {brand.logo ? (
         // Logo host is not known yet, so a plain <img> avoids next/image host configuration.
         // eslint-disable-next-line @next/next/no-img-element
         <img src={brand.logo} alt="" loading="lazy" />
       ) : (
-        initials(brand.name)
+        <span className="brand-card__word">{brand.name}</span>
       )}
     </span>
   );

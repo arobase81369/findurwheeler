@@ -1,5 +1,6 @@
 import { BrandCard } from "@/components/BrandCard";
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { PageBanner } from "@/components/PageBanner";
 import { RefreshButton } from "@/components/RefreshButton";
 import { StateMessage } from "@/components/StateMessage";
 import { getBrands } from "@/lib/cars";
@@ -21,10 +22,12 @@ export default async function BrandsPage() {
   }
 
   return (
-    <section className="container page-section">
+    <>
+      <PageBanner eyebrow="Brands" title="Car brands" text="Choose a brand to see its models. Logos appear when WordPress has a logo URL." />
+      <section className="container page-section">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Brands" }]} />
       <div className="section-header">
-        <h1 className="section-header__title">Car brands</h1>
+        <h2 className="section-header__title">All brands</h2>
         <p className="section-header__text">Choose a brand to see all of its models.</p>
       </div>
 
@@ -42,5 +45,6 @@ export default async function BrandsPage() {
         </ul>
       )}
     </section>
+    </>
   );
 }

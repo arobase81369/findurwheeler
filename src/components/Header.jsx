@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NAV_LINKS } from "@/lib/site";
 import { Icon } from "./Icon";
+import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { SearchBox } from "./SearchBox";
 
@@ -8,13 +9,8 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="container site-header__inner">
-        <Link href="/" className="logo" aria-label="FindUrWheeler home">
-          <span className="logo__mark" aria-hidden="true">
-            FW
-          </span>
-          <span className="logo__text">
-            FindUr<span>Wheeler</span>
-          </span>
+        <Link href="/" aria-label="FindUrWheeler home">
+          <Logo />
         </Link>
 
         <nav className="site-nav" aria-label="Primary">
