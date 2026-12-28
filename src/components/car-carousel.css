@@ -167,3 +167,13 @@
   min-height: 40px;
   font-size: 0.875rem;
 }
+@media (max-width: 480px) {
+  .car-carousel__nav { width: 34px; height: 34px; }
+  .car-carousel__nav--next { right: 4px; transform: translateY(-50%); }
+  .car-carousel__nav--prev { left: 4px; transform: translateY(-50%); }
+  .car-carousel .cc--compact .cc__title { font-size: 0.95rem; }
+  .car-carousel .cc--compact .cc__price { font-size: 0.875rem; }
+  .car-carousel .cc--compact .cc__body { padding: 12px; }
+  .car-carousel .cc--compact .cc__cta { min-height: 36px; font-size: 0.8rem; }
+}
+
