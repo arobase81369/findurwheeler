@@ -1,5 +1,5 @@
 import { getBrands, getCars, getUpcomingCars } from "@/lib/cars";
-import { absoluteUrl, homeMarkdown } from "@/lib/discovery";
+import { homeMarkdown } from "@/lib/discovery";
 import { getNews } from "@/lib/news";
 
 // Generated per request (the upstream data is cached) so the response can forbid shared
@@ -17,7 +17,6 @@ export async function GET() {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "Cache-Control": "private, no-store",
-      Link: `<${absoluteUrl("/")}>; rel="canonical"`,
     },
   });
 }
