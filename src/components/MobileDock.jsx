@@ -2,22 +2,30 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useState } from "react";
-import { LeadModal } from "./LeadModal";
+import { useEffect, useState } from "react";
+import { AuthModal } from "./AuthModal";
+import { SellerModal } from "./SellerModal";
 
 const LINKS = [
-  { href: "/cars", label: "Cars" },
-  { href: "/brands", label: "Brands" },
-  { href: "/compare", label: "Compare" },
-  { href: "/dealers", label: "Dealers" },
+  { href: "/cars", label: "New" },
+  { href: "/used-cars", label: "Used" },
+  { href: "/upcoming-cars", label: "Upcoming" },
 ];
 
 export function MobileDock() {
   const pathname = usePathname() || "/";
-  const [open, setOpen] = useState(false);
-  const close = useCallback(() => setOpen(false), []);
+  const [loginOpen, setLoginOpen] = useState(false);
+  const [sellOpen, setSellOpen] = useState(false);
+  const [loggedIn, setLoggedIn] = useState(false);
 
-  if (pathname.startsWith("/admin")) return null;
+  useEffect(() => {
+    fetch("/api/auth")
+      .then((response) => response.json())
+      .then((payload) => setLoggedIn(Boolean(payload?.user?.phone)))
+      .catch(() => {});
+  }, []);
+
+  if (pathname.startsWith("/admin") || pathname.startsWith("/sell")) return null;
 
   return (
     <>
@@ -30,11 +38,15 @@ export function MobileDock() {
             </Link>
           );
         })}
-        <button type="button" className="mobile-dock__link mobile-dock__link--accent" onClick={() => setOpen(true)}>
-          Enquire
-        </button>
+        {loggedIn ? (
+          <Link href="/account" className={`mobile-dock__link${pathname.startsWith("/account") ? " is-active" : ""}`}>Account</Link>
+        ) : (
+          <button type="button" className="mobile-dock__link" onClick={() => setLoginOpen(true)}>Login</button>
+        )}
+        <button type="button" className="mobile-dock__link mobile-dock__link--accent" onClick={() => setSellOpen(true)}>Sell</button>
       </nav>
-      <LeadModal open={open} onClose={close} type="callback" source="mobile_dock" />
+      <AuthModal open={loginOpen} onClose={() => setLoginOpen(false)} />
+      <SellerModal open={sellOpen} onClose={() => setSellOpen(false)} />
     </>
   );
 }

@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { SellerAuthForm } from "./SellerAuthForm";
 import "./lead-modal.css";
 
 export function SellerModal({ open, onClose, initialMode = "login" }) {
   const [mode, setMode] = useState(initialMode);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     if (open) setMode(initialMode);
@@ -25,9 +29,9 @@ export function SellerModal({ open, onClose, initialMode = "login" }) {
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || !mounted) return null;
 
-  return (
+  return createPortal(
     <div className="lead-modal" role="presentation">
       <button type="button" className="lead-modal__backdrop" aria-label="Close" onClick={onClose} />
       <div className="lead-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="seller-auth-title">
@@ -39,6 +43,7 @@ export function SellerModal({ open, onClose, initialMode = "login" }) {
           <SellerAuthForm mode={mode} onSwitch={setMode} onDone={onClose} />
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

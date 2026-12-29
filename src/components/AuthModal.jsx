@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import "./lead-modal.css";
 
@@ -11,8 +12,9 @@ export function AuthModal({ open, onClose }) {
   const [phone, setPhone] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  if (!open) return null;
+  useEffect(() => setMounted(true), []);
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -37,7 +39,9 @@ export function AuthModal({ open, onClose }) {
     }
   }
 
-  return (
+  if (!open || !mounted) return null;
+
+  return createPortal(
     <div className="lead-modal" role="presentation">
       <button type="button" className="lead-modal__backdrop" aria-label="Close" onClick={onClose} />
       <div className="lead-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="auth-title">
@@ -65,6 +69,7 @@ export function AuthModal({ open, onClose }) {
           <button className="btn btn--primary" type="submit" disabled={loading}>{loading ? "Please wait…" : mode === "register" ? "Register" : "Login"}</button>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

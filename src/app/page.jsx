@@ -235,16 +235,6 @@ export default async function HomePage() {
             <span className="journey__title">Find a car by budget, body or fuel</span>
             <span className="journey__text">Prices and mileage stay visible before you open a page.</span>
           </Link>
-          <Link href="/compare" className="journey__card">
-            <Icon name="compare" size={22} />
-            <span className="journey__title">Compare</span>
-            <span className="journey__text">Up to three cars, side by side.</span>
-          </Link>
-          <Link href="/dealers" className="journey__card">
-            <Icon name="pin" size={22} />
-            <span className="journey__title">Dealers</span>
-            <span className="journey__text">Search by city, state or PIN.</span>
-          </Link>
           <Link href="/used-cars" className="journey__card">
             <Icon name="car" size={22} />
             <span className="journey__title">Used cars</span>
