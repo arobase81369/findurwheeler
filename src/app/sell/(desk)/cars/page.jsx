@@ -7,7 +7,7 @@ export default async function MyCarsPage() {
   let cars = [];
   let error = "";
   try {
-    cars = await listOwnedCars(seller);
+    cars = await listOwnedCars();
   } catch (err) {
     error = err.message || "Could not load cars.";
   }

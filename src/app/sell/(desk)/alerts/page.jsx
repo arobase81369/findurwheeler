@@ -6,7 +6,7 @@ export default async function AlertsPage() {
   let alerts = [];
   let error = "";
   try {
-    const [cars, enquiries] = await Promise.all([listOwnedCars(seller), listSellerEnquiries(seller)]);
+    const [cars, enquiries] = await Promise.all([listOwnedCars(), listSellerEnquiries()]);
     alerts = buildAlerts(cars, enquiries);
   } catch (err) {
     error = err.message || "Could not load alerts.";

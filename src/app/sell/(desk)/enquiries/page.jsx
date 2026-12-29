@@ -5,7 +5,7 @@ export default async function EnquiriesPage() {
   let leads = [];
   let error = "";
   try {
-    leads = await listSellerEnquiries(seller);
+    leads = await listSellerEnquiries();
   } catch (err) {
     error = err.message || "Could not load enquiries.";
   }

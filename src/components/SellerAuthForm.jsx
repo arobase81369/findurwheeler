@@ -9,8 +9,9 @@ export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
   const router = useRouter();
   const register = mode === "register";
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [pin, setPin] = useState("");
+  const [password, setPassword] = useState("");
   const [city, setCity] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
@@ -23,7 +24,7 @@ export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
       const response = await fetch(register ? "/api/seller/register" : "/api/seller/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, phone, pin, city }),
+        body: JSON.stringify({ name, email, phone, password, city }),
       });
       const payload = await response.json();
       if (!response.ok) {
@@ -45,7 +46,7 @@ export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
 
   return (
     <form className="seller-auth" onSubmit={onSubmit}>
-      <p className="section-header__text">Phone number and a 4-digit PIN. No email required.</p>
+      <p className="section-header__text">Use the seller account on FindUrWheeler. Password must be at least 6 characters.</p>
       {register ? (
         <label className="field">
           <span className="field__label">Your name</span>
@@ -53,12 +54,18 @@ export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
         </label>
       ) : null}
       <label className="field">
-        <span className="field__label">Mobile number</span>
-        <input className="field__control" inputMode="numeric" autoComplete="tel" placeholder="10-digit mobile" value={phone} onChange={(event) => setPhone(event.target.value)} required />
+        <span className="field__label">Email</span>
+        <input className="field__control" type="email" autoComplete="email" value={email} onChange={(event) => setEmail(event.target.value)} required />
       </label>
+      {register ? (
+        <label className="field">
+          <span className="field__label">Mobile number</span>
+          <input className="field__control" inputMode="numeric" autoComplete="tel" placeholder="10-digit mobile" value={phone} onChange={(event) => setPhone(event.target.value)} required />
+        </label>
+      ) : null}
       <label className="field">
-        <span className="field__label">{register ? "Create a 4-digit PIN" : "4-digit PIN"}</span>
-        <input className="field__control" inputMode="numeric" autoComplete={register ? "new-password" : "current-password"} maxLength={4} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))} required />
+        <span className="field__label">Password</span>
+        <input className="field__control" type="password" autoComplete={register ? "new-password" : "current-password"} minLength={6} value={password} onChange={(event) => setPassword(event.target.value)} required />
       </label>
       {register ? (
         <div className="field">

@@ -19,7 +19,7 @@ export async function DELETE(_request, { params }) {
   if (!seller) return NextResponse.json({ ok: false, message: "Login required." }, { status: 401 });
   const { id } = await params;
   try {
-    await deleteOwnedCar(seller, id);
+    await deleteOwnedCar(id);
     return NextResponse.json({ ok: true });
   } catch (error) {
     return NextResponse.json({ ok: false, message: error.message }, { status: error.status || 500 });

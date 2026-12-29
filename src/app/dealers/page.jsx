@@ -1,4 +1,5 @@
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { DealerAccountButton } from "@/components/DealerModal";
 import { DealerLocator } from "@/components/DealerLocator";
 import { RefreshButton } from "@/components/RefreshButton";
 import { StateMessage } from "@/components/StateMessage";
@@ -28,6 +29,7 @@ export default async function DealersPage() {
         <p className="section-header__text">
           Search showrooms by city, state, PIN code or brand. Coordinates are not on every record yet — map links use the address.
         </p>
+        <DealerAccountButton />
       </div>
 
       {dealers === null ? (

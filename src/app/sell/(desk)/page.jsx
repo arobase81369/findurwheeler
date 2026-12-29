@@ -7,7 +7,7 @@ export default async function SellerHome() {
   let enquiries = [];
   let error = "";
   try {
-    [cars, enquiries] = await Promise.all([listOwnedCars(seller), listSellerEnquiries(seller)]);
+    [cars, enquiries] = await Promise.all([listOwnedCars(), listSellerEnquiries()]);
   } catch (err) {
     error = err.message || "Could not load your dashboard.";
   }

@@ -25,7 +25,7 @@ export function SellerShell({ seller, children }) {
     <div className="seller">
       <aside className="seller__side">
         <p className="seller__hello">Hello, {seller.name || "seller"}</p>
-        <p className="seller__phone">{seller.phone}</p>
+        <p className="seller__phone">{seller.email || seller.phone}</p>
         <nav className="seller__nav" aria-label="Seller">
           {LINKS.map((link) => {
             const active = link.href === "/sell" ? pathname === "/sell" : pathname === link.href || (link.href !== "/sell/cars" && pathname.startsWith(link.href));

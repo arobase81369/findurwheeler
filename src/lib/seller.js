@@ -1,144 +1,106 @@
-import { randomBytes, scryptSync, timingSafeEqual } from "crypto";
 import { cookies } from "next/headers";
-import { adminGet, adminWrite } from "./admin-api";
+import { adminGet } from "./admin-api";
 
-const COOKIE = "fwy_seller";
+const API_BASE = process.env.FWY_API_BASE_URL ?? "https://arobasedesigns.in/wp-json/fwy/v1";
+const TOKEN = "fwy_seller_token";
+const PROFILE = "fwy_seller";
 
 export function digits(value) {
   return String(value || "").replace(/\D/g, "").slice(-10);
 }
 
-export function hashPin(pin) {
-  const salt = randomBytes(16).toString("hex");
-  const hash = scryptSync(String(pin), salt, 32).toString("hex");
-  return `${salt}:${hash}`;
-}
-
-export function verifyPin(pin, stored) {
-  const [salt, hash] = String(stored || "").split(":");
-  if (!salt || !hash) return false;
-  const next = scryptSync(String(pin), salt, 32);
-  const prev = Buffer.from(hash, "hex");
-  return prev.length === next.length && timingSafeEqual(prev, next);
-}
-
-function sellerNotes(notes) {
-  try {
-    const data = JSON.parse(notes || "");
-    if (data?.role === "seller" && data.pin) return data;
-  } catch {
-    /* not a seller record */
+async function wp(path, { method = "GET", body, form, token } = {}) {
+  const headers = { Accept: "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  let payloadBody;
+  if (form) payloadBody = form;
+  else if (body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payloadBody = JSON.stringify(body);
   }
-  return null;
+  const response = await fetch(`${API_BASE}${path}`, { method, headers, body: payloadBody, cache: "no-store" });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(payload?.message || "Request failed.");
+    error.status = response.status;
+    throw error;
+  }
+  return payload;
 }
 
-function profile(row) {
-  const name = [row.first_name, row.last_name].filter(Boolean).join(" ").trim();
+function profileOf(row) {
   return {
     id: Number(row.id),
-    name,
-    phone: digits(row.phone),
+    name: row.name || "",
     email: row.email || "",
+    phone: digits(row.phone),
     city: row.city || "",
     state: row.state || "",
   };
 }
 
-async function customersByPhone(phone) {
-  const payload = await adminGet(`/users?search=${encodeURIComponent(digits(phone))}&per_page=50`);
-  const rows = Array.isArray(payload?.data) ? payload.data : [];
-  return rows.filter((row) => digits(row.phone) === digits(phone));
+export async function registerSeller(input) {
+  await wp("/sellers/register", { method: "POST", body: input });
+  return loginSeller({ email: input.email, password: input.password });
 }
 
-export async function registerSeller({ name, phone, pin, city }) {
-  const cleanPhone = digits(phone);
-  const existing = await customersByPhone(cleanPhone);
-  if (existing.some((row) => sellerNotes(row.notes))) {
-    const error = new Error("This number is already registered. Please login.");
-    error.status = 409;
-    throw error;
-  }
-  const [first, ...rest] = String(name || "").trim().split(/\s+/);
-  const body = {
-    first_name: first,
-    last_name: rest.join(" "),
-    phone: cleanPhone,
-    city: city || "",
-    status: "active",
-    notes: JSON.stringify({ role: "seller", pin: hashPin(pin) }),
-  };
-  const payload = existing[0]
-    ? await adminWrite(`/users/${existing[0].id}`, "PATCH", body)
-    : await adminWrite("/users", "POST", body);
-  return profile(payload.data || { ...body, id: existing[0]?.id });
+export async function loginSeller({ email, password }) {
+  const payload = await wp("/sellers/login", { method: "POST", body: { email, password } });
+  return { token: payload.token, seller: profileOf(payload.data || {}) };
 }
 
-export async function loginSeller({ phone, pin }) {
-  const existing = await customersByPhone(phone);
-  const row = existing.find((item) => sellerNotes(item.notes));
-  const notes = row ? sellerNotes(row.notes) : null;
-  if (!row || !notes || !verifyPin(pin, notes.pin)) {
-    const error = new Error("Phone number or PIN is incorrect.");
-    error.status = 401;
-    throw error;
-  }
-  return profile(row);
+export async function getSellerToken() {
+  return (await cookies()).get(TOKEN)?.value || "";
 }
 
 export async function getSeller() {
-  const raw = (await cookies()).get(COOKIE)?.value;
-  if (!raw) return null;
+  const raw = (await cookies()).get(PROFILE)?.value;
+  if (!raw || !(await getSellerToken())) return null;
   try {
     const seller = JSON.parse(decodeURIComponent(raw));
-    if (!seller?.phone || !seller?.id) return null;
-    return {
-      id: Number(seller.id),
-      phone: digits(seller.phone),
-      name: String(seller.name || ""),
-      city: String(seller.city || ""),
-      state: String(seller.state || ""),
-      email: String(seller.email || ""),
-    };
+    if (!seller?.id) return null;
+    return seller;
   } catch {
     return null;
   }
 }
 
-export function setSellerCookie(response, seller) {
-  response.cookies.set(
-    COOKIE,
-    encodeURIComponent(JSON.stringify({
-      id: seller.id,
-      phone: seller.phone,
-      name: seller.name,
-      city: seller.city || "",
-      state: seller.state || "",
-      email: seller.email || "",
-    })),
-    { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 },
-  );
+export function setSellerCookie(response, { token, seller }) {
+  const options = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 };
+  response.cookies.set(TOKEN, token, options);
+  response.cookies.set(PROFILE, encodeURIComponent(JSON.stringify(seller)), options);
   return response;
 }
 
-export function clearSellerCookie(response) {
-  response.cookies.set(COOKIE, "", { path: "/", maxAge: 0 });
+export async function clearSellerCookie(response) {
+  const token = await getSellerToken();
+  if (token) {
+    await wp("/sellers/logout", { method: "POST", token }).catch(() => {});
+  }
+  response.cookies.set(TOKEN, "", { path: "/", maxAge: 0 });
+  response.cookies.set(PROFILE, "", { path: "/", maxAge: 0 });
   return response;
 }
 
-function owns(car, seller) {
-  return digits(car?.owner_phone) === digits(seller.phone);
+async function authed(path, options = {}) {
+  const token = await getSellerToken();
+  if (!token) {
+    const error = new Error("Login required.");
+    error.status = 401;
+    throw error;
+  }
+  return wp(path, { ...options, token });
 }
 
-export async function listOwnedCars(seller) {
-  const payload = await adminGet("/used-cars?status=all&per_page=100");
-  const rows = Array.isArray(payload?.data) ? payload.data : [];
-  return rows.filter((car) => owns(car, seller));
+export async function listOwnedCars() {
+  const payload = await authed("/sellers/me/used-cars?per_page=100");
+  return Array.isArray(payload?.data) ? payload.data : [];
 }
 
-export async function ownedCar(seller, id) {
-  const payload = await adminGet(`/used-cars/${id}`);
-  const car = payload?.data;
-  if (!car || !owns(car, seller)) {
+export async function ownedCar(id) {
+  const cars = await listOwnedCars();
+  const car = cars.find((item) => String(item.id) === String(id));
+  if (!car) {
     const error = new Error("Listing not found.");
     error.status = 404;
     throw error;
@@ -149,10 +111,7 @@ export async function ownedCar(seller, id) {
 export function listingBody(input, seller, partial = false) {
   const features = Array.isArray(input.features)
     ? input.features
-    : String(input.features || "")
-        .split(/\r?\n/)
-        .map((line) => line.trim())
-        .filter(Boolean);
+    : String(input.features || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
   const data = {
     title: String(input.title || "").trim(),
     description: String(input.description || "").trim(),
@@ -184,30 +143,45 @@ export function listingBody(input, seller, partial = false) {
 }
 
 export async function createOwnedCar(seller, input) {
-  const payload = await adminWrite("/used-cars", "POST", listingBody(input, seller));
+  const payload = await authed("/used-cars", { method: "POST", body: listingBody(input, seller) });
   return payload.data;
 }
 
 export async function updateOwnedCar(seller, id, input) {
-  await ownedCar(seller, id);
-  const payload = await adminWrite(`/used-cars/${id}`, "PATCH", listingBody(input, seller, true));
+  await ownedCar(id);
+  const payload = await authed(`/used-cars/${id}`, { method: "PATCH", body: listingBody(input, seller, true) });
   return payload.data;
 }
 
-export async function deleteOwnedCar(seller, id) {
-  await ownedCar(seller, id);
-  return adminWrite(`/used-cars/${id}`, "DELETE", {});
+export async function deleteOwnedCar(id) {
+  await ownedCar(id);
+  return authed(`/used-cars/${id}`, { method: "DELETE" });
 }
 
-export async function listSellerEnquiries(seller) {
-  const cars = await listOwnedCars(seller);
+export async function uploadOwnedImage(id, form) {
+  await ownedCar(id);
+  const payload = await authed(`/used-cars/${id}/images`, { method: "POST", form });
+  return payload.data;
+}
+
+export async function deleteOwnedImage(id, imageId) {
+  await ownedCar(id);
+  return authed(`/used-cars/${id}/images/${imageId}`, { method: "DELETE" });
+}
+
+export async function listSellerEnquiries() {
+  const cars = await listOwnedCars();
   const ids = new Set(cars.map((car) => String(car.id)));
-  const leads = [];
-  for (let page = 1; page <= 5; page += 1) {
-    const payload = await adminGet(`/leads?per_page=100&page=${page}`);
-    const rows = Array.isArray(payload?.data) ? payload.data : [];
-    leads.push(...rows);
-    if (rows.length < 100) break;
+  let leads = [];
+  try {
+    for (let page = 1; page <= 3; page += 1) {
+      const payload = await adminGet(`/leads?per_page=100&page=${page}`);
+      const rows = Array.isArray(payload?.data) ? payload.data : [];
+      leads.push(...rows);
+      if (rows.length < 100) break;
+    }
+  } catch {
+    return [];
   }
   return leads
     .filter((lead) => {
@@ -216,7 +190,6 @@ export async function listSellerEnquiries(seller) {
     })
     .map((lead) => ({
       ...lead,
-      used_car_id: String(lead.message || "").match(/\[used-car:(\d+)\]/)?.[1] || "",
       message: String(lead.message || "").replace(/\[used-car:\d+\]\n?/, "").trim(),
     }));
 }
@@ -231,12 +204,7 @@ export function buildAlerts(cars, enquiries) {
   }
   const fresh = enquiries.filter((lead) => (lead.lead_status || "new") === "new");
   if (fresh.length) {
-    alerts.push({
-      id: "leads",
-      tone: "good",
-      text: `${fresh.length} new enquir${fresh.length === 1 ? "y" : "ies"} waiting.`,
-      href: "/sell/enquiries",
-    });
+    alerts.push({ id: "leads", tone: "good", text: `${fresh.length} new enquir${fresh.length === 1 ? "y" : "ies"} waiting.`, href: "/sell/enquiries" });
   }
   return alerts;
 }

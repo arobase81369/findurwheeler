@@ -9,7 +9,7 @@ export default async function EditUsedCarPage({ params }) {
   const seller = await getSeller();
   let car = null;
   try {
-    car = await ownedCar(seller, id);
+    car = await ownedCar(id);
   } catch (error) {
     if (error.status === 404) notFound();
     throw error;
