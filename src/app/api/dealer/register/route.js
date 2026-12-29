@@ -10,11 +10,12 @@ export async function POST(request) {
   const city = String(body?.city || "").trim();
   const state = String(body?.state || "").trim();
   const contact_person = String(body?.contact_person || "").trim();
-  if (dealer_name.length < 2 || !email || phone.length < 8 || !city || !state || password.length < 6) {
-    return NextResponse.json({ ok: false, message: "Dealership name, email, phone, city, state and a password of at least 6 characters are required." }, { status: 400 });
+  const brand = String(body?.brand || "").trim();
+  if (dealer_name.length < 2 || !email || phone.length < 8 || !city || !state || !brand || password.length < 6) {
+    return NextResponse.json({ ok: false, message: "Dealership name, brand, email, phone, city, state and a password of at least 6 characters are required." }, { status: 400 });
   }
   try {
-    const session = await registerDealer({ dealer_name, email, phone, password, city, state, contact_person });
+    const session = await registerDealer({ dealer_name, email, phone, password, city, state, contact_person, brands: [brand] });
     return setDealerCookie(NextResponse.json({ ok: true, dealer: session.dealer }), session);
   } catch (error) {
     return NextResponse.json({ ok: false, message: error.message || "Could not register." }, { status: error.status || 500 });

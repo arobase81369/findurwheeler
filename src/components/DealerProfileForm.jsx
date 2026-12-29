@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export function DealerProfileForm({ dealer }) {
   const router = useRouter();
+  const [brands, setBrands] = useState([]);
   const [form, setForm] = useState({
     dealer_name: dealer.name || "",
     contact_person: dealer.contact_person || "",
@@ -13,10 +14,17 @@ export function DealerProfileForm({ dealer }) {
     state: dealer.state || "",
     address: dealer.address || "",
     pincode: dealer.pincode || "",
-    brands: dealer.brands || "",
+    brands: String(dealer.brands || "").split(",")[0].trim(),
     website_url: dealer.website_url || "",
   });
   const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    fetch("/api/brands")
+      .then((response) => response.json())
+      .then((payload) => setBrands(Array.isArray(payload.brands) ? payload.brands : []))
+      .catch(() => {});
+  }, []);
 
   function set(key, value) {
     setForm((current) => ({ ...current, [key]: value }));
@@ -43,7 +51,16 @@ export function DealerProfileForm({ dealer }) {
       <label className="field"><span className="field__label">State</span><input className="field__control" value={form.state} onChange={(event) => set("state", event.target.value)} /></label>
       <label className="field"><span className="field__label">Address</span><input className="field__control" value={form.address} onChange={(event) => set("address", event.target.value)} /></label>
       <label className="field"><span className="field__label">PIN code</span><input className="field__control" value={form.pincode} onChange={(event) => set("pincode", event.target.value)} /></label>
-      <label className="field"><span className="field__label">Brands (comma separated)</span><input className="field__control" value={form.brands} onChange={(event) => set("brands", event.target.value)} placeholder="Maruti Suzuki, Tata" /></label>
+      <label className="field">
+        <span className="field__label">Brand</span>
+        <select className="field__control" value={form.brands} onChange={(event) => set("brands", event.target.value)}>
+          <option value="">Select a brand</option>
+          {form.brands && !brands.some((item) => item.name === form.brands) ? <option value={form.brands}>{form.brands}</option> : null}
+          {brands.map((item) => (
+            <option key={item.slug || item.name} value={item.name}>{item.name}</option>
+          ))}
+        </select>
+      </label>
       <label className="field"><span className="field__label">Website</span><input className="field__control" value={form.website_url} onChange={(event) => set("website_url", event.target.value)} /></label>
       {message ? <p className="section-header__text">{message}</p> : null}
       <button className="btn btn--primary" type="submit">Save profile</button>

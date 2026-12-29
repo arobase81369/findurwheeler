@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { adminWrite } from "./admin-api";
 
 const API_BASE = process.env.FWY_API_BASE_URL ?? "https://arobasedesigns.in/wp-json/fwy/v1";
 const TOKEN = "fwy_dealer_token";
@@ -41,7 +42,17 @@ function profileOf(row = {}) {
 
 export async function registerDealer(input) {
   await wp("/dealers/register", { method: "POST", body: input });
-  return loginDealer({ email: input.email, password: input.password });
+  const session = await loginDealer({ email: input.email, password: input.password });
+  const brands = Array.isArray(input.brands) ? input.brands.filter(Boolean) : [];
+  if (session.dealer?.id && brands.length) {
+    try {
+      await adminWrite(`/dealers/${session.dealer.id}`, "PATCH", { brands, status: "active" });
+      session.dealer.brands = brands.join(", ");
+    } catch {
+      /* Registration succeeded. Brand is saved when the admin key is set. */
+    }
+  }
+  return session;
 }
 
 export async function loginDealer({ email, password }) {

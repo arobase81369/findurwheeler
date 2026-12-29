@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CitySelect } from "./CitySelect";
 
@@ -14,8 +14,24 @@ export function DealerAuthForm({ mode = "login", onSwitch, onDone }) {
   const [password, setPassword] = useState("");
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
+  const [brand, setBrand] = useState("");
+  const [brands, setBrands] = useState([]);
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!register) return undefined;
+    let active = true;
+    fetch("/api/brands")
+      .then((response) => response.json())
+      .then((payload) => {
+        if (active) setBrands(Array.isArray(payload.brands) ? payload.brands : []);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [register]);
 
   async function onSubmit(event) {
     event.preventDefault();
@@ -33,6 +49,7 @@ export function DealerAuthForm({ mode = "login", onSwitch, onDone }) {
           password,
           city,
           state,
+          brand,
         }),
       });
       const payload = await response.json();
@@ -54,6 +71,15 @@ export function DealerAuthForm({ mode = "login", onSwitch, onDone }) {
       {register ? (
         <>
           <label className="field"><span className="field__label">Dealership name</span><input className="field__control" value={dealerName} onChange={(event) => setDealerName(event.target.value)} required /></label>
+          <label className="field">
+            <span className="field__label">Brand</span>
+            <select className="field__control" value={brand} onChange={(event) => setBrand(event.target.value)} required>
+              <option value="">Select a brand</option>
+              {brands.map((item) => (
+                <option key={item.slug || item.name} value={item.name}>{item.name}</option>
+              ))}
+            </select>
+          </label>
           <label className="field"><span className="field__label">Contact person</span><input className="field__control" value={contact} onChange={(event) => setContact(event.target.value)} /></label>
           <label className="field"><span className="field__label">Phone</span><input className="field__control" value={phone} onChange={(event) => setPhone(event.target.value)} required /></label>
           <div className="field"><span className="field__label">City</span><CitySelect value={city} onChange={setCity} allowEmpty={false} placeholder="Search city" /></div>
