@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getBrands } from "@/lib/cars";
 import { COMPANY_LINKS, FOOTER_COLUMNS, SITE, SOCIAL_LINKS } from "@/lib/site";
+import { ContactLinks } from "./ContactLinks";
 import { Icon } from "./Icon";
 import { Logo } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
@@ -47,6 +48,7 @@ export async function Footer() {
             <Logo className="logo--footer" />
           </Link>
           <p className="site-footer__text">{SITE.footerText}</p>
+          <ContactLinks className="site-footer__text" />
 
           {SOCIAL_LINKS.length > 0 ? (
             <ul className="social" aria-label="Social media">

@@ -1,4 +1,5 @@
 import { Breadcrumb } from "@/components/Breadcrumb";
+import { ContactLinks } from "@/components/ContactLinks";
 import { LeadForm } from "@/components/LeadForm";
 import { SITE } from "@/lib/site";
 
@@ -19,6 +20,7 @@ export default function ContactPage() {
             Have a question about a car, a brand, or something on {SITE.name}? Send a message and we
             will get back to you.
           </p>
+          <ContactLinks />
           <ul className="contact-points">
             <li>Pricing and variant questions</li>
             <li>Test drive or callback requests</li>

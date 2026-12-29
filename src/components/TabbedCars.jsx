@@ -1,10 +1,20 @@
-import Link from "next/link";
-import { CarCarousel } from "./CarCarousel";
-import { CarTabs } from "./CarTabs";
-import { Icon } from "./Icon";
+import { HomeCarTabs } from "./HomeCarTabs";
 import { SectionHeader } from "./SectionHeader";
 
 const PER_TAB = 12;
+
+// Compact cards show no facts.
+const NO_FACTS = [];
+
+// One shared object per car, so a car shown in several tabs is sent to the browser once.
+const cards = new WeakMap();
+function toCardData(car) {
+  if (!cards.has(car)) {
+    const { id, slug, title, image, bodyType, modelYear, launchStatus, launchStatusLabel, startPriceLabel } = car;
+    cards.set(car, { id, slug, title, image, bodyType, modelYear, launchStatus, launchStatusLabel, startPriceLabel, fuels: NO_FACTS, transmissions: NO_FACTS });
+  }
+  return cards.get(car);
+}
 
 /**
  * Section with heading, tabs, and a one-row carousel of cars for the active tab.
@@ -31,26 +41,9 @@ export function TabbedCars({
   const tabs = groups.map((group) => ({
     key: group.key,
     label: group.label,
-    content:
-      group.cars.length === 0 ? (
-        <p className="tabs__empty">
-          No cars in {group.label} yet.{" "}
-          <Link href="/cars" className="text-link">
-            Browse all cars
-          </Link>
-        </p>
-      ) : (
-        <>
-          <CarCarousel cars={group.cars.slice(0, PER_TAB)} ariaLabel={`${group.label} cars`} />
-          <p className="section-footer">
-            <Link href={group.href} className="text-link">
-              See all {group.cars.length} {group.cars.length === 1 ? "car" : "cars"}
-              <span className="visually-hidden"> in {group.label}</span>
-              <Icon name="arrow" size={16} />
-            </Link>
-          </p>
-        </>
-      ),
+    href: group.href,
+    total: group.cars.length,
+    cars: group.cars.slice(0, PER_TAB).map(toCardData),
   }));
 
   let defaultIndex = 0;
@@ -74,7 +67,7 @@ export function TabbedCars({
     <section className={`page-section${tone === "white" ? " page-section--alt" : ""}`} aria-labelledby={id}>
       <div className="container">
         <SectionHeader id={id} title={title} text={text} href={href} linkLabel={linkLabel} />
-        <CarTabs label={tabsLabel} tabs={tabs} defaultIndex={defaultIndex} />
+        <HomeCarTabs label={tabsLabel} tabs={tabs} defaultIndex={defaultIndex} />
       </div>
     </section>
   );

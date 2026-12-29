@@ -4,10 +4,10 @@ import { useId, useRef, useState } from "react";
 
 /**
  * Accessible tabs (WAI-ARIA tabs pattern): arrow keys, Home and End move between tabs.
- * Panel content is rendered on the server and passed in, so every panel is in the HTML.
- * @param {{ label: string, defaultIndex?: number, tabs: { key: string, label: string, content: import("react").ReactNode }[] }} props
+ * By default every panel is in the HTML. With activeOnly, only the open panel is rendered.
+ * @param {{ label: string, defaultIndex?: number, activeOnly?: boolean, tabs: { key: string, label: string, content: import("react").ReactNode }[] }} props
  */
-export function CarTabs({ label, tabs, defaultIndex = 0 }) {
+export function CarTabs({ label, tabs, defaultIndex = 0, activeOnly = false }) {
   const baseId = useId();
   const [selected, setSelected] = useState(defaultIndex);
   const tabRefs = useRef([]);
@@ -58,7 +58,7 @@ export function CarTabs({ label, tabs, defaultIndex = 0 }) {
           hidden={selected !== index}
           className="tabs__panel"
         >
-          {tab.content}
+          {activeOnly && selected !== index ? null : tab.content}
         </div>
       ))}
     </div>

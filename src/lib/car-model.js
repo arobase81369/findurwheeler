@@ -58,6 +58,7 @@ export function toCar(raw) {
     mileageMax,
     mileageLabel: formatNumberRange(mileageMin, mileageMax, MILEAGE_UNIT),
     image: text(raw?.image) || null,
+    updatedAt: text(raw?.updated_at) || undefined,
   };
 }
 
@@ -71,5 +72,6 @@ export function toBrand(raw) {
     logo: text(raw?.logo_url) || null,
     website: text(raw?.website_url) || null,
     carCount: Number(raw?.car_count) || 0,
+    updatedAt: text(raw?.updated_at) || undefined,
   };
 }

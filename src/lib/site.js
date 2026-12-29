@@ -58,3 +58,14 @@ export const SOCIAL_LINKS = [
   { name: "YouTube", icon: "youtube", href: process.env.NEXT_PUBLIC_YOUTUBE_URL },
   { name: "LinkedIn", icon: "linkedin", href: process.env.NEXT_PUBLIC_LINKEDIN_URL },
 ].filter((link) => typeof link.href === "string" && /^https?:\/\//.test(link.href));
+
+/**
+ * Public contact details, optional like the social profiles. They are published in the footer,
+ * on the contact page and in structured data only when set.
+ */
+const contactEmail = (process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? "").trim();
+const contactPhone = (process.env.NEXT_PUBLIC_CONTACT_PHONE ?? "").trim();
+export const CONTACT = {
+  email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail) ? contactEmail : "",
+  phone: /^\+?[\d\s\-()]{8,20}$/.test(contactPhone) ? contactPhone : "",
+};

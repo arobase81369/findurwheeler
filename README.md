@@ -39,8 +39,17 @@ git push -u origin main
 
 | Variable | Purpose |
 |---|---|
-| `NEXT_PUBLIC_SITE_URL` | Canonical site URL (`https://findurwheeler.com`) — metadata, sitemap, robots |
+| `NEXT_SITE_URL` | Canonical site URL (`https://findurwheeler.com`) — metadata, sitemap, robots |
 | `FWY_API_BASE_URL` | WordPress REST base, no trailing slash |
+| `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_CONTACT_PHONE` | Optional public contact details for the footer, contact page and structured data |
+| `NEXT_PUBLIC_FACEBOOK_URL`, `NEXT_PUBLIC_INSTAGRAM_URL`, `NEXT_PUBLIC_YOUTUBE_URL`, `NEXT_PUBLIC_LINKEDIN_URL` | Optional social profiles, also published as `sameAs` links |
+
+`NEXT_PUBLIC_*` values are read at build time, so redeploy after changing them.
+
+## AI discovery
+
+`src/lib/discovery.js` builds the homepage structured data, `/llms.txt` and the Markdown homepage
+at `/index.md`. A rewrite in `next.config.mjs` serves that Markdown on `/` when `Accept` starts with `text/markdown`.
 
 `.env.local` is git-ignored; set the same variables in your hosting dashboard.
 

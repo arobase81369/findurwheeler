@@ -49,7 +49,7 @@ export default async function ArticlePage({ params }) {
     description: article.excerpt || undefined,
     image: article.image || undefined,
     datePublished: article.dateIso || undefined,
-    publisher: { "@type": "Organization", name: SITE.name },
+    publisher: { "@type": "Organization", name: SITE.name, url: SITE.url, logo: `${SITE.url.replace(/\/+$/, "")}/logo.png` },
   };
 
   return (

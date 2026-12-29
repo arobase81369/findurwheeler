@@ -14,12 +14,12 @@ import { getBrands, getCars, getUpcomingCars } from "@/lib/cars";
 import { getNews } from "@/lib/news";
 import { BUDGETS, buildFacets, inBudget } from "@/lib/facets";
 import { hrefWith } from "@/lib/listing";
-import { SITE } from "@/lib/site";
+import { homeStructuredData } from "@/lib/discovery";
 
 export const revalidate = 300;
 
 export const metadata = {
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "text/markdown": "/index.md" } },
 };
 
 const NO_FILTERS = {};
@@ -141,23 +141,17 @@ export default async function HomePage() {
       ]
     : [];
 
+  const structuredData = homeStructuredData({
+    brands: (brands ?? []).slice(0, 12),
+    articles: (news.articles ?? []).slice(0, 4),
+  });
+
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "WebSite",
-            name: SITE.name,
-            url: SITE.url,
-            description: SITE.description,
-            potentialAction: {
-              "@type": "SearchAction",
-              target: `${SITE.url}/cars?q={search_term_string}`,
-              "query-input": "required name=search_term_string",
-            },
-          }).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
         }}
       />
       {/* Hero */}
@@ -362,7 +356,7 @@ export default async function HomePage() {
                 Choose two or three cars to see price, mileage, fuel, transmission and seating together. Differences are highlighted.
               </p>
             </div>
-            <CompareSelector cars={cars} slots={2} variant="dark" />
+            <CompareSelector cars={cars.map(({ slug, title }) => ({ slug, title }))} slots={2} variant="dark" />
           </div>
         </section>
       ) : null}
