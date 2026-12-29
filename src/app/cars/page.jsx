@@ -13,6 +13,7 @@ import { StateMessage } from "@/components/StateMessage";
 import { getBrands, getCars, getCarsPage } from "@/lib/cars";
 import { buildFacets } from "@/lib/facets";
 import { SORTS, MILEAGE_BANDS, hrefWith, readFilters } from "@/lib/listing";
+import { getDisplaySettings } from "@/lib/display-settings";
 
 export const metadata = {
   title: "New Cars in India — Price Range, Mileage & Fuel Options",
@@ -89,7 +90,12 @@ async function Results({ filters }) {
 }
 
 export default async function CarsPage({ searchParams }) {
-  const filters = readFilters(await searchParams);
+  const params = await searchParams;
+  const filters = readFilters(params);
+  if (!params?.sort) {
+    const settings = await getDisplaySettings();
+    filters.sort = settings.sort || filters.sort;
+  }
 
   let allCars;
   let brands;

@@ -1493,3 +1493,27 @@ button.text-link { padding: 0; background: none; border: 0; cursor: pointer; }
 .seller-alerts .is-warn { background: #fff7ed; }
 .seller-alerts .is-good { background: #f0fdf4; }
 .status-pill { justify-self: start; padding: 2px 8px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; border-radius: 999px; background: #e2e8f0; }
+
+.share-panel, .account-card { box-shadow: 0 10px 30px rgb(15 23 42 / 0.04); }
+.share-panel { display: grid; gap: 8px; margin-bottom: 16px; padding: 16px; background: #fff; border: 1px solid var(--color-border); border-radius: 18px; }
+.share-panel h2 { margin: 0; font-size: 1.05rem; }
+.share-panel p { margin: 0; }
+.share-link { display: flex; gap: 8px; align-items: center; margin: 0; }
+.share-link input { flex: 1; min-width: 0; min-height: 40px; padding: 0 12px; color: var(--color-navy); background: #f8fafc; border: 1px solid var(--color-border); border-radius: 12px; }
+.seller__side { position: sticky; top: 92px; }
+.seller-stats span { color: var(--color-muted); font-size: 0.82rem; }
+.seller-list li { align-items: start; }
+.account-grid { display: grid; gap: 16px; }
+@media (min-width: 800px) { .account-grid { grid-template-columns: 280px minmax(0, 1fr); } .account-card--wide { grid-column: 1 / -1; } }
+.account-card { display: grid; gap: 10px; align-content: start; padding: 18px; background: #fff; border: 1px solid var(--color-border); border-radius: 18px; }
+.account-card h1, .account-card h2 { margin: 0; }
+.account-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.account-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f1f5f9; }
+.display-settings { display: grid; gap: 16px; max-width: 720px; }
+.display-settings__matches, .display-settings__picked { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+.display-settings__matches button, .display-settings__picked li { display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: 8px 10px; text-align: left; background: #fff; border: 1px solid var(--color-border); border-radius: 10px; }
+.display-settings__picked button { border: 0; background: transparent; color: #b91c1c; cursor: pointer; }
+@media (max-width: 767px) {
+  .seller__side { position: static; }
+  .share-link { flex-direction: column; align-items: stretch; }
+}

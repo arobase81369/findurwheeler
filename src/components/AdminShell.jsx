@@ -10,6 +10,7 @@ const NAV = [
   { href: "/admin/reports", label: "Reports", icon: "calendar" },
   { href: "/admin/dealers", label: "Dealers", icon: "building" },
   { href: "/admin/users", label: "Customers", icon: "users" },
+  { href: "/admin/display", label: "Display", icon: "sliders" },
 ];
 
 export function AdminShell({ children, title }) {

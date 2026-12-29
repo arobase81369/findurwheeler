@@ -8,12 +8,14 @@ import { SearchBox } from "@/components/SearchBox";
 import { SectionHeader } from "@/components/SectionHeader";
 import { StateMessage } from "@/components/StateMessage";
 import { TabbedCars } from "@/components/TabbedCars";
+import { CarCard } from "@/components/CarCard";
 import { LatestNews } from "@/components/LatestNews";
 import { UpcomingCard } from "@/components/UpcomingCard";
 import { getBrands, getCars, getUpcomingCars } from "@/lib/cars";
 import { getNews } from "@/lib/news";
 import { BUDGETS, buildFacets, inBudget } from "@/lib/facets";
 import { hrefWith } from "@/lib/listing";
+import { getDisplaySettings, orderCars, pickFeatured } from "@/lib/display-settings";
 import { SITE } from "@/lib/site";
 
 export const revalidate = 300;
@@ -46,12 +48,15 @@ export default async function HomePage() {
   const upcoming = upcomingResult.status === "fulfilled" ? upcomingResult.value : { ok: false, cars: [] };
 
   const facets = cars ? buildFacets(cars) : null;
-  const featured = cars?.[0] ?? null;
+  const settings = await getDisplaySettings();
+  const recommended = cars ? pickFeatured(cars, settings.featured) : [];
+  const featured = recommended[0] || (cars ? orderCars(cars, settings.sort)[0] : null) || null;
 
   const byPriceAsc = (a, b) => {
-    const pa = a.priceMin ?? a.priceMax ?? Number.POSITIVE_INFINITY;
-    const pb = b.priceMin ?? b.priceMax ?? Number.POSITIVE_INFINITY;
-    return pa - pb;
+    const [first] = orderCars([a, b], settings.sort);
+    if (first === a) return -1;
+    if (first === b) return 1;
+    return 0;
   };
 
   /** Title-case body labels so "sedan" and "Sedan" collapse into one tab. */
@@ -213,7 +218,7 @@ export default async function HomePage() {
 
           {featured ? (
             <Link href={`/cars/${featured.slug}`} className="hero__feature">
-              <span className="hero__feature-tag">Latest added</span>
+              <span className="hero__feature-tag">{recommended.length ? "Recommended" : "From the list"}</span>
               <span className="hero__feature-media">
                 {featured.image ? (
                   <Image src={featured.image} alt="" fill sizes="(min-width: 1024px) 480px, 100vw" className="car-card__img" />
@@ -227,6 +232,19 @@ export default async function HomePage() {
           ) : null}
         </div>
       </section>
+
+      {recommended.length ? (
+        <section className="section" aria-labelledby="recommended-title">
+          <div className="container">
+            <SectionHeader id="recommended-title" title="Recommended cars" text="Picked by FindUrWheeler." href="/cars" linkLabel="All cars" />
+            <ul className="car-grid">
+              {recommended.map((car) => (
+                <li key={car.slug}><CarCard car={car} /></li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ) : null}
 
       <section className="journey" aria-label="Start here">
         <div className="container journey__grid">

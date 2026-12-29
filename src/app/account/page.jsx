@@ -27,28 +27,36 @@ export default async function AccountPage() {
   }
 
   return (
-    <section className="container page-section account-page">
-      <h1 className="section-header__title">Your account</h1>
-      <p className="section-header__text">{user.name ? `${user.name} · ` : ""}{user.phone}</p>
-      <AccountLogout />
-
-      <h2 className="account-page__heading">Wishlist</h2>
-      <WishlistList />
-
-      <h2 className="account-page__heading">Previous enquiries</h2>
-      {note ? <p className="section-header__text">{note}</p> : null}
-      {enquiries.length ? (
-        <ul className="account-list">
-          {enquiries.map((lead) => (
-            <li key={lead.id}>
-              <span>{lead.lead_type || "Enquiry"}{lead.car_name ? ` · ${lead.car_name}` : ""}</span>
-              <span>{lead.status || "new"}</span>
-            </li>
-          ))}
-        </ul>
-      ) : !note ? (
-        <p className="section-header__text">No enquiries for this number yet. <Link href="/contact">Send one</Link>.</p>
-      ) : null}
+    <section className="container page-section">
+      <div className="account-grid">
+        <article className="account-card">
+          <h1>Your account</h1>
+          <p>{user.name || "Member"}</p>
+          <p>{user.phone}</p>
+          <AccountLogout />
+          <p><Link href="/wishlist">Open wishlist</Link></p>
+        </article>
+        <article className="account-card">
+          <h2>Saved cars</h2>
+          <WishlistList />
+        </article>
+        <article className="account-card account-card--wide">
+          <h2>Previous enquiries</h2>
+          {note ? <p className="section-header__text">{note}</p> : null}
+          {enquiries.length ? (
+            <ul className="account-list">
+              {enquiries.map((lead) => (
+                <li key={lead.id}>
+                  <span>{lead.lead_type || "Enquiry"}{lead.car_name ? ` · ${lead.car_name}` : ""}</span>
+                  <span className="status-pill">{lead.lead_status || lead.status || "new"}</span>
+                </li>
+              ))}
+            </ul>
+          ) : !note ? (
+            <p className="section-header__text">No enquiries for this number yet. <Link href="/contact">Send one</Link>.</p>
+          ) : null}
+        </article>
+      </div>
     </section>
   );
 }

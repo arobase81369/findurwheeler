@@ -26,7 +26,7 @@ export default async function AdminUsersPage() {
           <table className="admin-table">
             <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>City</th><th>Status</th></tr></thead>
             <tbody>
-              {users.map((user) => (
+              {users.filter((user) => user.email !== "display-settings@findurwheeler.local").map((user) => (
                 <tr key={user.id}>
                   <td>{[user.first_name, user.last_name].filter(Boolean).join(" ") || "—"}</td>
                   <td>{user.phone || "—"}</td>

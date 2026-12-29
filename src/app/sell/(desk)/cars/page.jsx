@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ShareLink } from "@/components/ShareLink";
 import { getSeller, listOwnedCars } from "@/lib/seller";
+import { SITE } from "@/lib/site";
 import { carImage, formatInr } from "@/lib/used-cars";
 
 export default async function MyCarsPage() {
@@ -27,6 +29,7 @@ export default async function MyCarsPage() {
               <div>
                 <strong>{car.title}</strong>
                 <p>{formatInr(car.price)} · {car.city || "City not set"} · {car.status}</p>
+                {car.status === "active" ? <ShareLink url={`${SITE.url}/used-cars/${car.id}`} label="Copy car link" /> : null}
               </div>
               <Link href={`/sell/cars/${car.id}`}>Edit</Link>
             </li>

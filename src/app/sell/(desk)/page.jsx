@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { ShareLink } from "@/components/ShareLink";
 import { buildAlerts, getSeller, listOwnedCars, listSellerEnquiries } from "@/lib/seller";
+import { SITE } from "@/lib/site";
 
 export default async function SellerHome() {
   const seller = await getSeller();
@@ -29,6 +31,11 @@ export default async function SellerHome() {
         <p className="section-header__text">List a used car, track enquiries, and update the status.</p>
       </header>
       {error ? <p className="lead-form__status is-error">{error}</p> : null}
+      <section className="share-panel">
+        <h2>Share your cars</h2>
+        <p>Send this link to a customer. It shows only your active listings.</p>
+        <ShareLink url={`${SITE.url}/s/${seller.id}`} />
+      </section>
       <ul className="seller-stats">
         {stats.map(([label, value, href]) => (
           <li key={label}>
