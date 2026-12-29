@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { CITIES, CITY_KEY } from "@/lib/cities";
+import { CITIES, readCity, writeCity } from "@/lib/cities";
 
 export function CitySelect({ className = "" }) {
   const [city, setCity] = useState("");
 
   useEffect(() => {
-    setCity(localStorage.getItem(CITY_KEY) || "");
+    setCity(readCity());
     function onChange(event) {
-      setCity(event.detail || localStorage.getItem(CITY_KEY) || "");
+      setCity(event.detail || "");
     }
     window.addEventListener("fwy-city", onChange);
     return () => window.removeEventListener("fwy-city", onChange);
@@ -17,9 +17,7 @@ export function CitySelect({ className = "" }) {
 
   function choose(value) {
     setCity(value);
-    if (value) localStorage.setItem(CITY_KEY, value);
-    else localStorage.removeItem(CITY_KEY);
-    window.dispatchEvent(new CustomEvent("fwy-city", { detail: value }));
+    writeCity(value);
   }
 
   return (

@@ -63,12 +63,8 @@ export function VariantExplorer({ title, variants }) {
     }
 
     return (
-      <div
-        className={`variants__card${columns.length === 0 ? " variants__card--plain" : ""}`}
-        style={{ "--cols": Math.max(columns.length, 1) }}
-      >
-        <div className="variants__head" aria-hidden="true">
-          <span className="variants__head-check" />
+      <div className={`vlist${columns.length === 0 ? " vlist--plain" : ""}`} style={{ "--cols": Math.max(columns.length, 1) }}>
+        <div className="vlist__row vlist__row--head">
           <span>Variant</span>
           {columns.map(([key, label]) => (
             <span key={key}>{label}</span>
@@ -77,60 +73,38 @@ export function VariantExplorer({ title, variants }) {
           <span />
         </div>
 
-        <ul>
-          {shown.map((variant) => {
+        {shown.map((variant) => {
             const expanded = openId === variant.id;
             const checked = selected.includes(variant.id);
             const disabled = !checked && selected.length >= MAX_COMPARE;
             const detailsId = `${uid}-details-${variant.id}`;
-            const checkboxId = `${uid}-check-${variant.id}`;
             const meta = [variant.transmission, variant.power, variant.torque].filter(Boolean).join(" · ");
             const showDetails = hasHighlights(variant);
 
             return (
-              <li key={variant.id} className="variants__item">
-                <div className="variants__row">
-                  <div className="variants__check">
-                    <input
-                      type="checkbox"
-                      id={checkboxId}
-                      checked={checked}
-                      disabled={disabled}
-                      onChange={() => toggleSelected(variant.id)}
-                    />
+              <div key={variant.id} className="vlist__item">
+                <div className="vlist__row">
+                  <div className="vlist__name">
+                    <strong>{variant.name}</strong>
+                    {meta ? <p className="vlist__meta">{meta}</p> : null}
                   </div>
 
-                  <div className="variants__name-block">
-                    <label htmlFor={checkboxId} className="variants__name">
-                      {variant.name}
-                    </label>
-                    {meta ? <p className="variants__meta">{meta}</p> : null}
-                  </div>
-
-                  {columns.length > 0 ? (
-                    <div className="variants__stats">
-                      {columns.map(([key, label]) => (
-                        <div key={key} className={`variants__cell${key === "price" ? " variants__cell--price" : ""}`}>
-                          <span className="variants__cell-label">{label}</span>
-                          <span className="variants__cell-value">{variant[key] || "—"}</span>
-                        </div>
-                      ))}
+                  {columns.map(([key]) => (
+                    <div key={key} className={`vlist__cell${key === "price" ? " vlist__cell--price" : ""}`}>
+                      {variant[key] || "—"}
                     </div>
-                  ) : null}
+                  ))}
 
-                  <div className="variants__compare-cell">
-                    <button
-                      type="button"
-                      className={`variants__compare-btn${checked ? " is-checked" : ""}`}
-                      aria-pressed={checked}
-                      disabled={disabled}
-                      onClick={() => toggleSelected(variant.id)}
-                      title={disabled ? `You can compare up to ${MAX_COMPARE} variants` : undefined}
-                    >
-                      <Icon name={checked ? "check" : "plus"} size={14} />
-                      {checked ? "Added" : "Compare"}
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    className={`variants__compare-btn${checked ? " is-checked" : ""}`}
+                    aria-pressed={checked}
+                    disabled={disabled}
+                    onClick={() => toggleSelected(variant.id)}
+                  >
+                    <Icon name={checked ? "check" : "plus"} size={14} />
+                    {checked ? "Added" : "Compare"}
+                  </button>
 
                   {showDetails ? (
                     <button
@@ -141,9 +115,10 @@ export function VariantExplorer({ title, variants }) {
                       onClick={() => setOpenId(expanded ? null : variant.id)}
                     >
                       {expanded ? "Hide" : "Features"}
-                      <span className="visually-hidden"> included in {variant.name}</span>
                     </button>
-                  ) : null}
+                  ) : (
+                    <span />
+                  )}
                 </div>
 
                 {showDetails ? (
@@ -159,10 +134,9 @@ export function VariantExplorer({ title, variants }) {
                     </ul>
                   </div>
                 ) : null}
-              </li>
+              </div>
             );
           })}
-        </ul>
       </div>
     );
   }

@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { CompareToggle } from "./CompareToggle";
 import { Icon } from "./Icon";
-import { WishlistButton } from "./WishlistButton";
 
 const join = (values) => (values.length ? values.join(" / ") : "");
 
@@ -68,7 +67,6 @@ export function CarCard({ car, headingLevel: Heading = "h3", compact = false }) 
         <div className="cc__compare">
           <CompareToggle slug={car.slug} title={car.title} size="float" />
         </div>
-        <WishlistButton car={car} className="wish-btn--card" />
       </div>
 
       <div className="cc__body">

@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { readCity } from "@/lib/cities";
 import { LEAD_TYPE_LABELS } from "@/lib/leads";
 
 const IDLE = { status: "idle", message: "" };
@@ -46,7 +47,6 @@ export function LeadForm({
 }) {
   const id = useId();
   const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [alternatePhone, setAlternatePhone] = useState("");
   const [message, setMessage] = useState("");
@@ -56,6 +56,15 @@ export function LeadForm({
   const [honeypot, setHoneypot] = useState("");
   const [formState, setFormState] = useState(IDLE);
   const loading = formState.status === "loading";
+
+  useEffect(() => {
+    setCity(readCity());
+    function onCity(event) {
+      setCity(event.detail || "");
+    }
+    window.addEventListener("fwy-city", onCity);
+    return () => window.removeEventListener("fwy-city", onCity);
+  }, []);
 
   const heading = title ?? LEAD_TYPE_LABELS[type] ?? "Send an enquiry";
   const buttonText =
@@ -84,13 +93,12 @@ export function LeadForm({
         body: JSON.stringify({
           lead_type: type,
           customer_name: name,
-          email,
           phone,
           alternate_phone: showAlternatePhone ? alternatePhone : undefined,
           message: [message, showPreferredDate && preferredDate ? `Preferred date: ${preferredDate}` : ""]
             .filter(Boolean)
             .join("\n"),
-          city: showCity ? city : undefined,
+          city: city || undefined,
           state: showState ? state : undefined,
           car_id: carId,
           car_name: carTitle,
@@ -162,26 +170,6 @@ export function LeadForm({
           </div>
 
           <div className="field">
-            <label className="field__label" htmlFor={`${id}-email`}>
-              Email
-            </label>
-            <input
-              id={`${id}-email`}
-              className="field__control"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => {
-                setEmail(e.target.value);
-                resetStatus();
-              }}
-              disabled={loading}
-            />
-          </div>
-
-          <div className="field">
             <label className="field__label" htmlFor={`${id}-phone`}>
               Phone
             </label>
@@ -222,26 +210,7 @@ export function LeadForm({
             </div>
           ) : null}
 
-          {showCity ? (
-            <div className="field">
-              <label className="field__label" htmlFor={`${id}-city`}>
-                City
-              </label>
-              <input
-                id={`${id}-city`}
-                className="field__control"
-                name="city"
-                type="text"
-                autoComplete="address-level2"
-                value={city}
-                onChange={(e) => {
-                  setCity(e.target.value);
-                  resetStatus();
-                }}
-                disabled={loading}
-              />
-            </div>
-          ) : null}
+          <input type="hidden" name="city" value={city} />
 
           {showState ? (
             <div className="field">

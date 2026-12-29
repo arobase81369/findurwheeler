@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CITY_KEY } from "@/lib/cities";
+import { readCity, writeCity } from "@/lib/cities";
 import { LeadModal } from "./LeadModal";
 
 function mapsUrl(dealer) {
@@ -25,7 +25,7 @@ export function DealerLocator({ dealers }) {
       const has = next && dealers.some((dealer) => (dealer.city || "").toLowerCase() === next.toLowerCase());
       setNotice(next && !has ? `Dealers for ${next} are not updated yet. Showing available dealers.` : "");
     }
-    apply(localStorage.getItem(CITY_KEY) || "");
+    apply(readCity());
     function onCity(event) {
       apply(event.detail || "");
     }
@@ -84,13 +84,11 @@ export function DealerLocator({ dealers }) {
           <span className="field__label">City</span>
           <select className="field__control" value={city} onChange={(e) => {
             const value = e.target.value;
-            if (value) localStorage.setItem(CITY_KEY, value);
-            else localStorage.removeItem(CITY_KEY);
-            window.dispatchEvent(new CustomEvent("fwy-city", { detail: value }));
+            writeCity(value);
           }}>
             <option value="">All cities</option>
-            {cities
-              .filter((c) => !state || dealers.some((d) => d.city === c && d.state === state))
+            {Array.from(new Set([city, ...cities].filter(Boolean)))
+              .filter((c) => !state || c === city || dealers.some((d) => d.city === c && d.state === state))
               .map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}

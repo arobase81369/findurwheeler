@@ -3,6 +3,7 @@ import { CompareBar } from "@/components/CompareBar";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { MobileDock } from "@/components/MobileDock";
+import { WishlistFab } from "@/components/WishlistFab";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default function RootLayout({ children }) {
         <Footer />
         <CompareBar />
         <MobileDock />
+        <WishlistFab />
       </body>
     </html>
   );

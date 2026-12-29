@@ -66,12 +66,10 @@ export function parseLeadBody(body) {
   if (customer_name.length < 2) {
     return { ok: false, message: "Please enter your name." };
   }
-  if (!EMAIL_RE.test(email)) {
-    return { ok: false, message: "Please enter a valid email address." };
-  }
   if (!phone || !PHONE_RE.test(phone)) {
     return { ok: false, message: "Please enter a valid phone number." };
   }
+  const safeEmail = EMAIL_RE.test(email) ? email : `${phone.replace(/\D/g, "") || "enquiry"}@findurwheeler.com`;
   if (alternate_phone && !PHONE_RE.test(alternate_phone)) {
     return { ok: false, message: "Please enter a valid alternate phone number." };
   }
@@ -79,7 +77,7 @@ export function parseLeadBody(body) {
   /** @type {Record<string, unknown>} */
   const data = {
     customer_name,
-    email,
+    email: safeEmail,
     phone,
     lead_type,
     source,

@@ -28,6 +28,7 @@ export function WishlistButton({ car, className = "" }) {
     const next = saved ? current : [{ slug: car.slug, title: car.title, price: car.priceLabel || "", image: car.image || "" }, ...current];
     localStorage.setItem(KEY, JSON.stringify(next.slice(0, 30)));
     setSaved(!saved);
+    window.dispatchEvent(new Event("fwy-wishlist"));
   }
 
   return (

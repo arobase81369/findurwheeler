@@ -14,6 +14,7 @@ import { OnRoadPriceSection } from "@/components/OnRoadPriceSection";
 import { VariantExplorer } from "@/components/VariantExplorer";
 import { VariantSpecsSection } from "@/components/VariantSpecsSection";
 import { LeadCta } from "@/components/LeadCta";
+import { CityDealers } from "@/components/CityDealers";
 import { WishlistButton } from "@/components/WishlistButton";
 import { getBrands, getCarDetail, getCars } from "@/lib/cars";
 import { getDealers } from "@/lib/dealers";
@@ -397,35 +398,7 @@ export default async function CarDetailPage({ params }) {
           <h2 id="dealers-title" className="section-header__title">
             {matchedDealers.length ? `${brand?.name || car.brand} dealers` : "Dealers"}
           </h2>
-          <p className="section-header__text">
-            {matchedDealers.length
-              ? "Dealerships that list this brand."
-              : "No dealer is tagged with this brand yet. These are other dealers on FindUrWheeler."}
-          </p>
-          {dealers.length ? (
-            <ul className="detail-dealers">
-              {dealers.map((dealer) => (
-                <li key={dealer.id} className="detail-dealer">
-                  <span className="detail-dealer__icon" aria-hidden="true"><Icon name="building" size={18} /></span>
-                  <div>
-                    <p className="detail-dealer__name">{dealer.name}</p>
-                    <p className="detail-dealer__meta">
-                      <Icon name="pin" size={14} />
-                      {[dealer.city, dealer.state].filter(Boolean).join(", ") || "Location not listed"}
-                    </p>
-                    {dealer.phone ? (
-                      <a className="detail-dealer__meta" href={`tel:${dealer.phone}`}>
-                        <Icon name="phone" size={14} />
-                        {dealer.phone}
-                      </a>
-                    ) : null}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="section-header__text">No dealers have been added yet.</p>
-          )}
+          <CityDealers dealers={dealers} brandName={brand?.name || car.brand} />
           <Link href="/dealers" className="btn btn--secondary btn--sm">Find a dealer</Link>
         </section>
 
