@@ -1,10 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { Icon } from "./Icon";
+
+const NAV = [
+  { href: "/admin", label: "Dashboard", icon: "home" },
+  { href: "/admin/leads", label: "Leads", icon: "users" },
+  { href: "/admin/reports", label: "Reports", icon: "calendar" },
+  { href: "/admin/dealers", label: "Dealers", icon: "building" },
+  { href: "/admin/users", label: "Customers", icon: "users" },
+];
 
 export function AdminShell({ children, title }) {
   const router = useRouter();
+  const pathname = usePathname();
 
   async function logout() {
     await fetch("/api/admin/logout", { method: "POST" });
@@ -13,19 +23,43 @@ export function AdminShell({ children, title }) {
   }
 
   return (
-    <section className="container page-section">
-      <div className="admin-bar">
-        <h1 className="section-header__title">{title}</h1>
-        <nav className="admin-nav" aria-label="Admin">
-          <Link href="/admin">Dashboard</Link>
-          <Link href="/admin/leads">Leads</Link>
-          <Link href="/admin/reports">Reports</Link>
-          <Link href="/admin/dealers">Dealers</Link>
-          <Link href="/admin/users">Customers</Link>
-          <button type="button" className="text-button" onClick={logout}>Sign out</button>
+    <div className="admin-layout">
+      <aside className="admin-sidebar">
+        <div className="admin-sidebar__brand">
+          <Icon name="car" size={22} />
+          <span>FindUrWheeler</span>
+        </div>
+
+        <nav className="admin-sidebar__nav" aria-label="Admin">
+          {NAV.map((item) => {
+            const active = pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`admin-sidebar__link${active ? " is-active" : ""}`}
+              >
+                <Icon name={item.icon} size={18} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
+
+        <button type="button" className="admin-sidebar__logout" onClick={logout}>
+          <Icon name="x" size={18} />
+          <span>Sign out</span>
+        </button>
+      </aside>
+
+      <div className="admin-main">
+        <header className="admin-header">
+          <h1 className="admin-header__title">{title}</h1>
+        </header>
+        <div className="admin-content">
+          {children}
+        </div>
       </div>
-      {children}
-    </section>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
+import { Icon } from "@/components/Icon";
 import { isAdmin, apiKey } from "@/lib/admin";
 import { getDashboard } from "@/lib/admin-api";
 
@@ -38,10 +39,10 @@ export default async function AdminReportsPage() {
       {data ? (
         <>
           <div className="admin-stats">
-            <article className="dealer-card"><p className="dealer-card__meta">All leads</p><p className="admin-stat">{leads.total ?? 0}</p></article>
-            <article className="dealer-card"><p className="dealer-card__meta">Today</p><p className="admin-stat">{leads.today ?? 0}</p></article>
-            <article className="dealer-card"><p className="dealer-card__meta">Last 7 days</p><p className="admin-stat">{leads.last_7_days ?? 0}</p></article>
-            <article className="dealer-card"><p className="dealer-card__meta">Active dealers</p><p className="admin-stat">{data.dealers?.active ?? 0}</p></article>
+            <article className="admin-stat-card admin-stat-card--blue"><div className="admin-stat-card__icon"><Icon name="users" size={22} /></div><div><p className="admin-stat-card__label">All leads</p><p className="admin-stat-card__value">{leads.total ?? 0}</p></div></article>
+            <article className="admin-stat-card admin-stat-card--amber"><div className="admin-stat-card__icon"><Icon name="calendar" size={22} /></div><div><p className="admin-stat-card__label">Today</p><p className="admin-stat-card__value">{leads.today ?? 0}</p></div></article>
+            <article className="admin-stat-card admin-stat-card--purple"><div className="admin-stat-card__icon"><Icon name="calendar" size={22} /></div><div><p className="admin-stat-card__label">Last 7 days</p><p className="admin-stat-card__value">{leads.last_7_days ?? 0}</p></div></article>
+            <article className="admin-stat-card admin-stat-card--green"><div className="admin-stat-card__icon"><Icon name="building" size={22} /></div><div><p className="admin-stat-card__label">Active dealers</p><p className="admin-stat-card__value">{data.dealers?.active ?? 0}</p></div></article>
           </div>
           <h2 className="section-header__title">By status</h2>
           <ul className="admin-type-list">

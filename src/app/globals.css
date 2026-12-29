@@ -1132,3 +1132,210 @@ body:has(.lead-fab) .mobile-dock, body:has(.compare-bar) .mobile-dock { display:
 
 
 
+
+/* ========== Admin layout (sidebar + cards) ========== */
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  min-height: 100dvh;
+  background: #f1f5f9;
+}
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 20px 12px;
+  gap: 8px;
+}
+
+.admin-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px 20px;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #fff;
+  border-bottom: 1px solid #1e293b;
+  margin-bottom: 12px;
+}
+
+.admin-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.admin-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  color: #cbd5e1;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.admin-sidebar__link:hover {
+  background: #1e293b;
+  color: #fff;
+}
+
+.admin-sidebar__link.is-active {
+  background: #15803d;
+  color: #fff;
+}
+
+.admin-sidebar__logout {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #94a3b8;
+  font-weight: 500;
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.admin-sidebar__logout:hover {
+  background: #1e293b;
+  color: #fff;
+}
+
+.admin-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-header {
+  background: #fff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 18px 28px;
+}
+
+.admin-header__title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.admin-content {
+  padding: 24px 28px 40px;
+  flex: 1;
+}
+
+.admin-stats {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  margin-bottom: 24px;
+}
+
+.admin-stat-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.04);
+}
+
+.admin-stat-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  flex: none;
+}
+
+.admin-stat-card--green .admin-stat-card__icon { background: #dcfce7; color: #15803d; }
+.admin-stat-card--blue .admin-stat-card__icon { background: #dbeafe; color: #1d4ed8; }
+.admin-stat-card--amber .admin-stat-card__icon { background: #fef3c7; color: #b45309; }
+.admin-stat-card--purple .admin-stat-card__icon { background: #ede9fe; color: #7c3aed; }
+
+.admin-stat-card__label {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.admin-stat-card__value {
+  margin: 2px 0 0;
+  font-family: var(--font-heading);
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.admin-panel {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 20px 24px;
+  margin-top: 8px;
+}
+
+.admin-panel__title {
+  margin: 0 0 16px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.admin-status-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-status-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.9375rem;
+}
+
+.admin-status-list li:last-child { border-bottom: 0; }
+
+.admin-status-list__name { color: #334155; text-transform: capitalize; }
+.admin-status-list__count { font-weight: 600; color: #0f172a; }
+
+@media (max-width: 900px) {
+  .admin-layout { grid-template-columns: 1fr; }
+  .admin-sidebar {
+    flex-direction: row;
+    align-items: center;
+    padding: 10px 16px;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .admin-sidebar__brand { display: none; }
+  .admin-sidebar__nav { flex-direction: row; flex: 1; }
+  .admin-sidebar__link span { display: none; }
+  .admin-sidebar__link { padding: 10px; }
+  .admin-sidebar__logout span { display: none; }
+  .admin-sidebar__logout { margin-top: 0; padding: 10px; }
+  .admin-header { padding: 14px 16px; }
+  .admin-content { padding: 16px; }
+}

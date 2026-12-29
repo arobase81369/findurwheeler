@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
+import { Icon } from "@/components/Icon";
 import { isAdmin, apiKey } from "@/lib/admin";
 import { getDashboard } from "@/lib/admin-api";
 import { getDealers } from "@/lib/dealers";
@@ -42,21 +43,43 @@ export default async function AdminHomePage() {
     try { carCount = (await getCars({ includeTour: true })).length; } catch { carCount = 0; }
   }
 
+  const stats = [
+    { label: "Cars", value: carCount ?? 0, icon: "car", accent: "green" },
+    { label: "Dealers", value: dealerTotal ?? dealers.length, icon: "building", accent: "blue" },
+    { label: "Leads today", value: data.leads?.today ?? "—", icon: "users", accent: "amber" },
+    { label: "Leads (7 days)", value: data.leads?.last_7_days ?? "—", icon: "calendar", accent: "purple" },
+  ];
+
   return (
     <AdminShell title="Dashboard">
-      <div className="admin-stats">
-        <article className="dealer-card"><p className="dealer-card__meta">Cars</p><p className="admin-stat">{carCount ?? 0}</p></article>
-        <article className="dealer-card"><p className="dealer-card__meta">Dealers</p><p className="admin-stat">{dealerTotal ?? dealers.length}</p></article>
-        <article className="dealer-card"><p className="dealer-card__meta">Leads today</p><p className="admin-stat">{data.leads?.today ?? "—"}</p></article>
-        <article className="dealer-card"><p className="dealer-card__meta">Leads (7 days)</p><p className="admin-stat">{data.leads?.last_7_days ?? "—"}</p></article>
-      </div>
       {leadError ? <p className="lead-form__status is-error">{leadError}</p> : null}
-      {statusEntries.length ? (
-        <ul className="admin-type-list">
-          {statusEntries.map(([status, count]) => (
-            <li key={status}><strong>{status}</strong> · {count}</li>
-          ))}
-        </ul>
+
+      <div className="admin-stats">
+        {stats.map((stat) => (
+          <article key={stat.label} className={`admin-stat-card admin-stat-card--${stat.accent}`}>
+            <div className="admin-stat-card__icon">
+              <Icon name={stat.icon} size={22} />
+            </div>
+            <div>
+              <p className="admin-stat-card__label">{stat.label}</p>
+              <p className="admin-stat-card__value">{stat.value}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {statusEntries.length > 0 ? (
+        <section className="admin-panel">
+          <h2 className="admin-panel__title">Leads by status</h2>
+          <ul className="admin-status-list">
+            {statusEntries.map(([status, count]) => (
+              <li key={status}>
+                <span className="admin-status-list__name">{status}</span>
+                <span className="admin-status-list__count">{count}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
       ) : null}
     </AdminShell>
   );
