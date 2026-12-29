@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { UsedCityFilter } from "@/components/UsedCityFilter";
 import { carImage, formatInr, getUsedCars } from "@/lib/used-cars";
 
 export const metadata = {
@@ -36,7 +37,7 @@ export default async function UsedCarsPage({ searchParams }) {
 
       <form className="used-filters" action="/used-cars">
         <input className="field__control" name="q" defaultValue={filters.search} placeholder="Search title or city" />
-        <input className="field__control" name="city" defaultValue={filters.city} placeholder="City" />
+        <UsedCityFilter defaultValue={filters.city} />
         <select className="field__control" name="fuel" defaultValue={filters.fuel_type}>
           <option value="">Fuel</option>
           {["Petrol", "Diesel", "CNG", "Electric", "Hybrid"].map((item) => <option key={item}>{item}</option>)}

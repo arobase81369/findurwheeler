@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { CitySelect } from "./CitySelect";
 import { featureList } from "@/lib/used-cars";
 
 const FUELS = ["Petrol", "Diesel", "CNG", "Electric", "Hybrid"];
@@ -110,7 +111,7 @@ export function UsedCarForm({ car, seller }) {
       <fieldset>
         <legend>Location</legend>
         <div className="seller-form__grid">
-          <label className="field"><span className="field__label">City</span><input className="field__control" value={values.city || ""} onChange={(e) => set("city", e.target.value)} /></label>
+          <div className="field"><span className="field__label">City</span><CitySelect value={values.city || ""} onChange={(value) => set("city", value)} allowEmpty={false} placeholder="Search city" /></div>
           <label className="field"><span className="field__label">State</span><input className="field__control" value={values.state || ""} onChange={(e) => set("state", e.target.value)} /></label>
         </div>
         <label className="field"><span className="field__label">Area / landmark</span><input className="field__control" value={values.location_text || ""} onChange={(e) => set("location_text", e.target.value)} /></label>
@@ -122,7 +123,7 @@ export function UsedCarForm({ car, seller }) {
           <label className="field"><span className="field__label">Owner name</span><input className="field__control" value={values.owner_name || ""} onChange={(e) => set("owner_name", e.target.value)} /></label>
           <label className="field"><span className="field__label">Phone</span><input className="field__control" value={seller?.phone || ""} disabled /></label>
           <label className="field"><span className="field__label">Email (optional)</span><input className="field__control" type="email" value={values.owner_email || ""} onChange={(e) => set("owner_email", e.target.value)} /></label>
-          <label className="field"><span className="field__label">Owner city</span><input className="field__control" value={values.owner_city || ""} onChange={(e) => set("owner_city", e.target.value)} /></label>
+          <div className="field"><span className="field__label">Owner city</span><CitySelect value={values.owner_city || ""} onChange={(value) => set("owner_city", value)} allowEmpty={false} placeholder="Search city" /></div>
         </div>
       </fieldset>
 

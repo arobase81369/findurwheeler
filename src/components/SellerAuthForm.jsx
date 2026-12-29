@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { CitySelect } from "./CitySelect";
 
-export function SellerAuthForm({ mode = "login" }) {
+export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
   const router = useRouter();
   const register = mode === "register";
   const [name, setName] = useState("");
@@ -29,11 +30,17 @@ export function SellerAuthForm({ mode = "login" }) {
         setMessage(payload.message || "Could not continue.");
         return;
       }
+      onDone?.();
       router.push("/sell");
       router.refresh();
     } finally {
       setLoading(false);
     }
+  }
+
+  function switchMode(event) {
+    event.preventDefault();
+    if (onSwitch) onSwitch(register ? "login" : "register");
   }
 
   return (
@@ -54,10 +61,10 @@ export function SellerAuthForm({ mode = "login" }) {
         <input className="field__control" inputMode="numeric" autoComplete={register ? "new-password" : "current-password"} maxLength={4} value={pin} onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 4))} required />
       </label>
       {register ? (
-        <label className="field">
+        <div className="field">
           <span className="field__label">City</span>
-          <input className="field__control" value={city} onChange={(event) => setCity(event.target.value)} />
-        </label>
+          <CitySelect value={city} onChange={setCity} allowEmpty={false} placeholder="Search and select city" />
+        </div>
       ) : null}
       {message ? <p className="lead-form__status is-error">{message}</p> : null}
       <button className="btn btn--primary" type="submit" disabled={loading}>
@@ -65,9 +72,9 @@ export function SellerAuthForm({ mode = "login" }) {
       </button>
       <p className="section-header__text">
         {register ? (
-          <Link href="/sell/login">Already registered? Login</Link>
+          onSwitch ? <button type="button" className="text-link" onClick={switchMode}>Already registered? Login</button> : <Link href="/sell/login">Already registered? Login</Link>
         ) : (
-          <Link href="/sell/register">New here? Register to sell</Link>
+          onSwitch ? <button type="button" className="text-link" onClick={switchMode}>New here? Register to sell</button> : <Link href="/sell/register">New here? Register to sell</Link>
         )}
       </p>
     </form>
