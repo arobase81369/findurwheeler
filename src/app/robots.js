@@ -5,7 +5,7 @@ export default function robots() {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api"],
+      disallow: ["/admin", "/api", "/sell"],
     },
     sitemap: `${SITE.url}/sitemap.xml`,
     host: SITE.url,

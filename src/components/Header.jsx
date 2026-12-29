@@ -27,6 +27,7 @@ export function Header() {
         </div>
 
         <div className="site-header__actions">
+          <Link href="/sell/register" className="site-header__sell">Sell</Link>
           <CitySelect />
           <AccountLink />
           <MobileMenu links={NAV_LINKS}>

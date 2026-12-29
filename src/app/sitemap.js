@@ -11,7 +11,7 @@ export default async function sitemap() {
     { url: `${SITE.url}/brands`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE.url}/upcoming-cars`, changeFrequency: "weekly", priority: 0.7 },
     { url: `${SITE.url}/compare`, changeFrequency: "monthly", priority: 0.6 },
-    { url: `${SITE.url}/dealers`, changeFrequency: "weekly", priority: 0.7 },
+    { url: `${SITE.url}/used-cars`, changeFrequency: "daily", priority: 0.8 },
     { url: `${SITE.url}/news`, changeFrequency: "daily", priority: 0.6 },
     { url: `${SITE.url}/about`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${SITE.url}/contact`, changeFrequency: "yearly", priority: 0.4 },

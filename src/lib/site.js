@@ -11,6 +11,7 @@ export const SITE = {
 /** @type {{ label: string, href: string }[]} */
 export const NAV_LINKS = [
   { label: "New Cars", href: "/cars" },
+  { label: "Used Cars", href: "/used-cars" },
   { label: "Upcoming Cars", href: "/upcoming-cars" },
   { label: "Brands", href: "/brands" },
   { label: "Dealers", href: "/dealers" },
@@ -22,6 +23,8 @@ export const FOOTER_COLUMNS = [
     title: "Cars",
     links: [
       { label: "New Cars", href: "/cars" },
+      { label: "Used Cars", href: "/used-cars" },
+      { label: "Sell your car", href: "/sell/register" },
       { label: "Upcoming Cars", href: "/upcoming-cars" },
       { label: "Cars by Budget", href: "/#budget-title" },
       { label: "Compare Cars", href: "/compare" },

@@ -245,6 +245,11 @@ export default async function HomePage() {
             <span className="journey__title">Dealers</span>
             <span className="journey__text">Search by city, state or PIN.</span>
           </Link>
+          <Link href="/used-cars" className="journey__card">
+            <Icon name="car" size={22} />
+            <span className="journey__title">Used cars</span>
+            <span className="journey__text">Browse listings or sell your own car.</span>
+          </Link>
           <Link href="/upcoming-cars" className="journey__card">
             <Icon name="calendar" size={22} />
             <span className="journey__title">Upcoming</span>

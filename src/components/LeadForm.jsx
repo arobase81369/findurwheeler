@@ -26,6 +26,7 @@ const IDLE = { status: "idle", message: "" };
  *   showAlternatePhone?: boolean,
  *   showPreferredDate?: boolean,
  *   compact?: boolean,
+ *   reference?: string,
  * }} props
  */
 export function LeadForm({
@@ -44,6 +45,7 @@ export function LeadForm({
   showAlternatePhone = false,
   showPreferredDate = false,
   compact = false,
+  reference = "",
 }) {
   const id = useId();
   const [name, setName] = useState("");
@@ -95,7 +97,7 @@ export function LeadForm({
           customer_name: name,
           phone,
           alternate_phone: showAlternatePhone ? alternatePhone : undefined,
-          message: [message, showPreferredDate && preferredDate ? `Preferred date: ${preferredDate}` : ""]
+          message: [reference, message, showPreferredDate && preferredDate ? `Preferred date: ${preferredDate}` : ""]
             .filter(Boolean)
             .join("\n"),
           city: city || undefined,
