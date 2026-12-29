@@ -20,7 +20,7 @@ export default function ContactPage() {
             Have a question about a car, a brand, or something on {SITE.name}? Send a message and we
             will get back to you.
           </p>
-          <ContactLinks />
+          <ContactLinks className="contact-links--spaced" />
           <ul className="contact-points">
             <li>Pricing and variant questions</li>
             <li>Test drive or callback requests</li>
