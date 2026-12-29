@@ -11,6 +11,10 @@ export function DealerProfileForm({ dealer }) {
     phone: dealer.phone || "",
     city: dealer.city || "",
     state: dealer.state || "",
+    address: dealer.address || "",
+    pincode: dealer.pincode || "",
+    brands: dealer.brands || "",
+    website_url: dealer.website_url || "",
   });
   const [message, setMessage] = useState("");
 
@@ -37,6 +41,10 @@ export function DealerProfileForm({ dealer }) {
       <label className="field"><span className="field__label">Phone</span><input className="field__control" value={form.phone} onChange={(event) => set("phone", event.target.value)} /></label>
       <label className="field"><span className="field__label">City</span><input className="field__control" value={form.city} onChange={(event) => set("city", event.target.value)} /></label>
       <label className="field"><span className="field__label">State</span><input className="field__control" value={form.state} onChange={(event) => set("state", event.target.value)} /></label>
+      <label className="field"><span className="field__label">Address</span><input className="field__control" value={form.address} onChange={(event) => set("address", event.target.value)} /></label>
+      <label className="field"><span className="field__label">PIN code</span><input className="field__control" value={form.pincode} onChange={(event) => set("pincode", event.target.value)} /></label>
+      <label className="field"><span className="field__label">Brands (comma separated)</span><input className="field__control" value={form.brands} onChange={(event) => set("brands", event.target.value)} placeholder="Maruti Suzuki, Tata" /></label>
+      <label className="field"><span className="field__label">Website</span><input className="field__control" value={form.website_url} onChange={(event) => set("website_url", event.target.value)} /></label>
       {message ? <p className="section-header__text">{message}</p> : null}
       <button className="btn btn--primary" type="submit">Save profile</button>
     </form>

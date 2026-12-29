@@ -69,8 +69,14 @@ export function toDealer(row) {
  * @returns {Promise<Dealer[]>}
  */
 export async function getDealers() {
-  const payload = await apiGet("/dealers", { revalidate: 300 });
-  const rows = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+  const rows = [];
+  for (let page = 1; page <= 20; page += 1) {
+    const payload = await apiGet(`/dealers?per_page=100&page=${page}`, { cache: "no-store" });
+    const batch = Array.isArray(payload?.data) ? payload.data : Array.isArray(payload) ? payload : [];
+    rows.push(...batch);
+    const pages = Number(payload?.pagination?.pages || 1);
+    if (page >= pages || batch.length < 100) break;
+  }
   return rows.map(toDealer).filter((d) => d.id && d.name && d.status !== "inactive");
 }
 

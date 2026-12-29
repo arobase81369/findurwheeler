@@ -34,11 +34,11 @@ export function buildQuery(params = {}) {
  */
 export async function apiGet(path, options = {}) {
   const url = `${API_BASE}${path.startsWith("/") ? path : `/${path}`}`;
+  const init = { headers: { Accept: "application/json" } };
+  if (options.cache === "no-store") init.cache = "no-store";
+  else init.next = { revalidate: options.revalidate ?? 300 };
 
-  const response = await fetch(url, {
-    headers: { Accept: "application/json" },
-    next: { revalidate: options.revalidate ?? 300 },
-  });
+  const response = await fetch(url, init);
 
   if (!response.ok) {
     // Generic message: never surface raw upstream errors to users.

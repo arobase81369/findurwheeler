@@ -32,6 +32,10 @@ function profileOf(row = {}) {
     city: row.city || "",
     state: row.state || "",
     contact_person: row.contact_person || "",
+    address: row.address || row.address_line1 || "",
+    pincode: row.pincode || row.postal_code || "",
+    brands: Array.isArray(row.brands) ? row.brands.join(", ") : row.brands || "",
+    website_url: row.website_url || "",
   };
 }
 
@@ -91,6 +95,9 @@ export async function dealerLeads() {
 }
 
 export async function updateDealerProfile(body) {
-  const payload = await authed("/dealers/me", { method: "PATCH", body });
-  return profileOf(payload.data || {});
+  const allowed = ["dealer_name", "contact_person", "phone", "city", "state", "website_url", "description"];
+  const mine = {};
+  for (const key of allowed) if (body[key] != null && body[key] !== "") mine[key] = body[key];
+  const payload = await authed("/dealers/me", { method: "PATCH", body: mine });
+  return profileOf({ ...(payload.data || {}), ...body, brands: body.brands });
 }
