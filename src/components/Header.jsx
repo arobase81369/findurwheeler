@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { NAV_LINKS } from "@/lib/site";
-import { Icon } from "./Icon";
+import { AccountLink } from "./AccountLink";
+import { CitySelect } from "./CitySelect";
 import { Logo } from "./Logo";
 import { MobileMenu } from "./MobileMenu";
 import { SearchBox } from "./SearchBox";
@@ -26,10 +27,8 @@ export function Header() {
         </div>
 
         <div className="site-header__actions">
-          <Link href="/compare" className="btn btn--secondary btn--sm site-header__cta">
-            <Icon name="compare" size={16} />
-            Compare
-          </Link>
+          <CitySelect />
+          <AccountLink />
           <MobileMenu links={NAV_LINKS}>
             <SearchBox variant="menu" />
           </MobileMenu>

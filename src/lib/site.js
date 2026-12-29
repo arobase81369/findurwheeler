@@ -14,8 +14,6 @@ export const NAV_LINKS = [
   { label: "Upcoming Cars", href: "/upcoming-cars" },
   { label: "Brands", href: "/brands" },
   { label: "Dealers", href: "/dealers" },
-  { label: "Compare", href: "/compare" },
-  { label: "Guides", href: "/news" },
 ];
 
 /** Footer link columns. Every href points at a page that exists. */

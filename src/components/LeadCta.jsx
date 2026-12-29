@@ -43,7 +43,6 @@ export function LeadCta({ carSlug: _carSlug, carTitle, carId, brand, priceLabel 
 
       {/* Floating action bar — always visible while on the car page */}
       <div className="lead-fab" role="group" aria-label="Quick enquiry">
-        {priceLabel ? <span className="lead-fab__price">{priceLabel}</span> : null}
         {options.map((opt) => (
           <button
             key={opt.type}

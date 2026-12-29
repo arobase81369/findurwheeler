@@ -19,6 +19,8 @@ const PATHS = {
   building: <path d="M4 20V6l8-3 8 3v14M9 20v-5h6v5M8 9h2M14 9h2M8 12h2M14 12h2" />,
   phone: <path d="M8 4h3l1.5 3.5-2 1.2a12 12 0 0 0 5.8 5.8l1.2-2L21 14v3a2 2 0 0 1-2.2 2A16 16 0 0 1 5 7.2 2 2 0 0 1 7 5" />,
   pin: (<><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z" /><circle cx="12" cy="10" r="2.2" /></>),
+  heart: <path d="M12 19s-7-4.4-7-8.5A3.5 3.5 0 0 1 12 8a3.5 3.5 0 0 1 7 2.5C19 14.6 12 19 12 19z" />,
+  user: (<><circle cx="12" cy="8" r="3.2" /><path d="M5 19.2a7 7 0 0 1 14 0" /></>),
   menu: <path d="M4 7h16M4 12h16M4 17h16" />,
   home: <path d="M4 11.5 12 5l8 6.5M6 10.5V19h12v-8.5M10 19v-5h4v5" />,
   chevronRight: <path d="m9 6 6 6-6 6" />,

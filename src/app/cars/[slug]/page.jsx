@@ -14,6 +14,7 @@ import { OnRoadPriceSection } from "@/components/OnRoadPriceSection";
 import { VariantExplorer } from "@/components/VariantExplorer";
 import { VariantSpecsSection } from "@/components/VariantSpecsSection";
 import { LeadCta } from "@/components/LeadCta";
+import { WishlistButton } from "@/components/WishlistButton";
 import { getBrands, getCarDetail, getCars } from "@/lib/cars";
 import { getDealers } from "@/lib/dealers";
 import { toDetail } from "@/lib/detail-model";
@@ -202,6 +203,7 @@ export default async function CarDetailPage({ params }) {
             </dl>
 
             <div className="detail__actions">
+              <WishlistButton car={car} />
               <CompareToggle slug={car.slug} title={car.title} size="lg" />
               <ShareButton title={car.title} />
             </div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { CITY_KEY } from "@/lib/cities";
 import { LeadModal } from "./LeadModal";
 
 function mapsUrl(dealer) {
@@ -15,6 +16,22 @@ export function DealerLocator({ dealers }) {
   const [city, setCity] = useState("");
   const [state, setState] = useState("");
   const [active, setActive] = useState(null);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    function apply(value) {
+      const next = value || "";
+      setCity(next);
+      const has = next && dealers.some((dealer) => (dealer.city || "").toLowerCase() === next.toLowerCase());
+      setNotice(next && !has ? `Dealers for ${next} are not updated yet. Showing available dealers.` : "");
+    }
+    apply(localStorage.getItem(CITY_KEY) || "");
+    function onCity(event) {
+      apply(event.detail || "");
+    }
+    window.addEventListener("fwy-city", onCity);
+    return () => window.removeEventListener("fwy-city", onCity);
+  }, [dealers]);
 
   const cities = useMemo(
     () => [...new Set(dealers.map((d) => d.city).filter(Boolean))].sort(),
@@ -27,8 +44,10 @@ export function DealerLocator({ dealers }) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
+    const chosen = city.trim().toLowerCase();
+    const cityHasDealers = chosen && dealers.some((dealer) => (dealer.city || "").toLowerCase() === chosen);
     return dealers.filter((d) => {
-      if (city && d.city !== city) return false;
+      if (cityHasDealers && (d.city || "").toLowerCase() !== chosen) return false;
       if (state && d.state !== state) return false;
       if (!q) return true;
       const hay = [d.name, d.city, d.state, d.pincode, d.address, ...(d.brands || [])]
@@ -63,7 +82,12 @@ export function DealerLocator({ dealers }) {
         </label>
         <label className="field">
           <span className="field__label">City</span>
-          <select className="field__control" value={city} onChange={(e) => setCity(e.target.value)}>
+          <select className="field__control" value={city} onChange={(e) => {
+            const value = e.target.value;
+            if (value) localStorage.setItem(CITY_KEY, value);
+            else localStorage.removeItem(CITY_KEY);
+            window.dispatchEvent(new CustomEvent("fwy-city", { detail: value }));
+          }}>
             <option value="">All cities</option>
             {cities
               .filter((c) => !state || dealers.some((d) => d.city === c && d.state === state))
@@ -75,6 +99,7 @@ export function DealerLocator({ dealers }) {
       </div>
 
       <p className="result-count">{filtered.length} dealer{filtered.length === 1 ? "" : "s"}</p>
+      {notice ? <p className="dealer-notice">{notice}</p> : null}
 
       {filtered.length === 0 ? (
         <p className="section-header__text">No dealers match those filters.</p>

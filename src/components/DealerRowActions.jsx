@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-export function DealerRowActions({ dealer }) {
+export function DealerRowActions({ dealer, brands = [] }) {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [form, setForm] = useState({
@@ -14,6 +14,7 @@ export function DealerRowActions({ dealer }) {
     pincode: dealer.pincode || "",
     latitude: dealer.latitude ?? "",
     longitude: dealer.longitude ?? "",
+    brand: dealer.brands?.[0] || "",
   });
   const [busy, setBusy] = useState(false);
 
@@ -30,6 +31,7 @@ export function DealerRowActions({ dealer }) {
         state: form.state,
         phone: form.phone,
         pincode: form.pincode,
+        brands: form.brand ? [form.brand] : [],
       };
       if (form.latitude !== "") body.latitude = Number(form.latitude);
       if (form.longitude !== "") body.longitude = Number(form.longitude);
@@ -78,6 +80,12 @@ export function DealerRowActions({ dealer }) {
       <input className="field__control" value={form.state} onChange={(e) => set("state", e.target.value)} aria-label="State" placeholder="State" />
       <input className="field__control" value={form.phone} onChange={(e) => set("phone", e.target.value)} aria-label="Phone" placeholder="Phone" />
       <input className="field__control" value={form.pincode} onChange={(e) => set("pincode", e.target.value)} aria-label="PIN" placeholder="PIN" />
+      <select className="field__control" value={form.brand} onChange={(e) => set("brand", e.target.value)} aria-label="Brand">
+        <option value="">Select brand</option>
+        {brands.map((brand) => (
+          <option key={brand.slug || brand.name} value={brand.name}>{brand.name}</option>
+        ))}
+      </select>
       <input className="field__control" value={form.latitude} onChange={(e) => set("latitude", e.target.value)} aria-label="Latitude" placeholder="Latitude" />
       <input className="field__control" value={form.longitude} onChange={(e) => set("longitude", e.target.value)} aria-label="Longitude" placeholder="Longitude" />
       <button type="button" className="btn btn--primary btn--sm" onClick={save} disabled={busy}>Save</button>

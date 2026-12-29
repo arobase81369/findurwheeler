@@ -1,7 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
-import { Icon } from "./Icon";
+import { useEffect, useId, useMemo, useState } from "react";
 
 function isYes(row) {
   if (row.bool === true) return true;
@@ -15,75 +14,83 @@ function isNo(row) {
   return value === "false" || value === "no" || value === "not available";
 }
 
-/**
- * Specification categories with a sticky side nav and a scrolling panel.
- * @param {{ groups: { name: string, rows: { label: string, value: string, bool: boolean | null }[] }[] }} props
- */
-export function SpecCategories({ groups }) {
-  const uid = useId();
-  const visibleGroups = groups
-    .map((group) => ({ ...group, rows: group.rows.filter((row) => !isNo(row)) }))
-    .filter((group) => group.rows.length > 0);
+function slug(value) {
+  return String(value).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
 
-  const [selected, setSelected] = useState(0);
+/** Left tabs scroll the page to each specification group. */
+export function SpecCategories({ groups }) {
+  const uid = useId().replace(/:/g, "");
+  const visibleGroups = useMemo(
+    () => groups
+      .map((group) => ({ ...group, rows: group.rows.filter((row) => !isNo(row)) }))
+      .filter((group) => group.rows.length > 0),
+    [groups],
+  );
+  const [active, setActive] = useState(visibleGroups[0]?.name || "");
+
+  useEffect(() => {
+    const nodes = visibleGroups
+      .map((group) => document.getElementById(`${uid}-${slug(group.name)}`))
+      .filter(Boolean);
+    if (!nodes.length) return undefined;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const hit = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        const name = hit?.target?.getAttribute("data-name");
+        if (name) setActive(name);
+      },
+      { rootMargin: "-30% 0px -55% 0px", threshold: [0.15, 0.4] },
+    );
+    nodes.forEach((node) => observer.observe(node));
+    return () => observer.disconnect();
+  }, [uid, visibleGroups]);
+
   if (visibleGroups.length === 0) return null;
 
-  const active = visibleGroups[Math.min(selected, visibleGroups.length - 1)];
-
-  function onKeyDown(event) {
-    const last = visibleGroups.length - 1;
-    let next = null;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = selected === last ? 0 : selected + 1;
-    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = selected === 0 ? last : selected - 1;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = last;
-    if (next === null) return;
-    event.preventDefault();
-    setSelected(next);
+  function jump(name) {
+    document.getElementById(`${uid}-${slug(name)}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setActive(name);
   }
 
   return (
     <div className="spec-categories">
-      <div role="tablist" aria-label="Specification categories" className="spec-categories__nav" onKeyDown={onKeyDown}>
-        {visibleGroups.map((group, index) => (
+      <div className="spec-categories__nav" role="tablist" aria-label="Specification categories">
+        {visibleGroups.map((group) => (
           <button
             key={group.name}
             type="button"
-            role="tab"
-            id={`${uid}-tab-${index}`}
-            aria-selected={index === selected}
-            aria-controls={`${uid}-panel-${index}`}
-            tabIndex={index === selected ? 0 : -1}
-            className={`spec-categories__tab${index === selected ? " is-active" : ""}`}
-            onClick={() => setSelected(index)}
+            className={`spec-categories__tab${active === group.name ? " is-active" : ""}`}
+            aria-current={active === group.name ? "true" : undefined}
+            onClick={() => jump(group.name)}
           >
             {group.name}
-            <Icon name="chevronRight" size={16} className="spec-categories__chevron" />
           </button>
         ))}
       </div>
-
-      <div
-        role="tabpanel"
-        id={`${uid}-panel-${selected}`}
-        aria-labelledby={`${uid}-tab-${selected}`}
-        className="spec-categories__panel"
-      >
-        <ul className="spec-categories__rows">
-          {active.rows.map((row) =>
-            isYes(row) ? (
-              <li key={row.label} className="spec-categories__row spec-categories__row--check">
-                <Icon name="check" size={16} />
-                <span>{row.label}</span>
-              </li>
-            ) : (
-              <li key={row.label} className="spec-categories__row">
-                <span className="spec-categories__label">{row.label}</span>
-                <span className="spec-categories__value">{row.value}</span>
-              </li>
-            ),
-          )}
-        </ul>
+      <div className="spec-categories__panel spec-categories__panel--all">
+        {visibleGroups.map((group) => (
+          <section key={group.name} id={`${uid}-${slug(group.name)}`} data-name={group.name} className="spec-categories__section">
+            <h3>{group.name}</h3>
+            <ul className="spec-categories__rows">
+              {group.rows.map((row) =>
+                isYes(row) ? (
+                  <li key={row.label} className="spec-categories__row spec-categories__row--check">
+                    <span className="spec-categories__tick">✓</span>
+                    <span>{row.label}</span>
+                  </li>
+                ) : (
+                  <li key={row.label} className="spec-categories__row">
+                    <span className="spec-categories__label">{row.label}</span>
+                    <span className="spec-categories__value">{row.value}</span>
+                  </li>
+                ),
+              )}
+            </ul>
+          </section>
+        ))}
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { isAdmin } from "@/lib/admin";
 import { getDealers } from "@/lib/dealers";
+import { getBrands } from "@/lib/cars";
 import { DealerForm } from "@/components/DealerForm";
 import { DealerRowActions } from "@/components/DealerRowActions";
 
@@ -12,16 +13,17 @@ export default async function AdminDealersPage() {
   if (!(await isAdmin())) redirect("/admin/login");
 
   let dealers = [];
+  let brands = [];
   let error = null;
   try {
-    dealers = await getDealers();
+    [dealers, brands] = await Promise.all([getDealers(), getBrands().catch(() => [])]);
   } catch (err) {
     error = err.message || "Could not load dealers.";
   }
 
   return (
     <AdminShell title="Dealers">
-      <DealerForm />
+      <DealerForm brands={brands} />
       <p className="section-header__text">
         Active dealers from WordPress. Public locator is at <a className="text-link" href="/dealers">/dealers</a>.
       </p>
@@ -47,7 +49,7 @@ export default async function AdminDealersPage() {
                   <td>{dealer.state || "—"}</td>
                   <td>{dealer.phone || "—"}</td>
                   <td>{dealer.brands?.join(", ") || "—"}</td>
-                  <td><DealerRowActions dealer={dealer} /></td>
+                  <td><DealerRowActions dealer={dealer} brands={brands} /></td>
                 </tr>
               ))}
             </tbody>
