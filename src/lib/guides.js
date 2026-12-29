@@ -89,7 +89,11 @@ export const GUIDES = [
 ];
 
 export function getGuides() {
-  return GUIDES.map((guide) => ({ ...guide, id: guide.slug, image: null }));
+  return GUIDES.map((guide) => ({
+    ...guide,
+    id: guide.slug,
+    image: `/guides/${guide.slug}.jpg`,
+  }));
 }
 
 export function getGuide(slug) {
