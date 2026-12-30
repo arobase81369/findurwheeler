@@ -78,8 +78,10 @@ function UserForm({ onDone }) {
   );
 }
 
-export function AuthGate({ initial = "user", onDone }) {
+export function AuthGate({ initial = "user", sellerMode = "login", dealerMode = "login", onDone }) {
   const [role, setRole] = useState(initial);
+  const [sellerView, setSellerView] = useState(sellerMode);
+  const [dealerView, setDealerView] = useState(dealerMode);
   const [session, setSession] = useState(null);
 
   useEffect(() => {
@@ -121,10 +123,10 @@ export function AuthGate({ initial = "user", onDone }) {
           session?.user ? <SignedIn href="/account" title={session.user.name || "Your account"} detail={session.user.phone} onDone={onDone} /> : <UserForm onDone={onDone} />
         ) : null}
         {role === "seller" ? (
-          session?.seller ? <SignedIn href="/sell" title={session.seller.name || "Seller account"} detail={session.seller.email} onDone={onDone} /> : <SellerAuthForm mode="login" onDone={onDone} />
+          session?.seller ? <SignedIn href="/sell" title={session.seller.name || "Seller account"} detail={session.seller.email} onDone={onDone} /> : <SellerAuthForm mode={sellerView} onSwitch={setSellerView} onDone={onDone} />
         ) : null}
         {role === "dealer" ? (
-          session?.dealer ? <SignedIn href="/dealer" title={session.dealer.name || "Dealer account"} detail={session.dealer.email} onDone={onDone} /> : <DealerAuthForm mode="login" onDone={onDone} />
+          session?.dealer ? <SignedIn href="/dealer" title={session.dealer.name || "Dealer account"} detail={session.dealer.email} onDone={onDone} /> : <DealerAuthForm mode={dealerView} onSwitch={setDealerView} onDone={onDone} />
         ) : null}
       </div>
     </div>

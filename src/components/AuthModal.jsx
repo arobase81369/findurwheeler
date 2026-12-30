@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { AuthGate } from "./AuthGate";
 import "./lead-modal.css";
 
-export function AuthModal({ open, onClose, initial = "user" }) {
+export function AuthModal({ open, onClose, initial = "user", sellerMode = "login", dealerMode = "login" }) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
@@ -30,7 +30,7 @@ export function AuthModal({ open, onClose, initial = "user" }) {
       <button type="button" className="lead-modal__backdrop" aria-label="Close" onClick={onClose} />
       <div className="lead-modal__dialog lead-modal__dialog--gate" role="dialog" aria-modal="true" aria-label="Login">
         <button type="button" className="lead-modal__close gate__close" onClick={onClose} aria-label="Close">×</button>
-        <AuthGate initial={initial} onDone={onClose} />
+        <AuthGate initial={initial} sellerMode={sellerMode} dealerMode={dealerMode} onDone={onClose} />
       </div>
     </div>,
     document.body,

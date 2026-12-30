@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AuthModal } from "./AuthModal";
-import { SellerModal } from "./SellerModal";
 
 const LINKS = [
   { href: "/cars", label: "New" },
@@ -54,7 +53,7 @@ export function MobileDock() {
         <button type="button" className="mobile-dock__link mobile-dock__link--accent" onClick={() => setSellOpen(true)}>Sell</button>
       </nav>
       <AuthModal open={loginOpen} onClose={() => setLoginOpen(false)} />
-      <SellerModal open={sellOpen} onClose={() => setSellOpen(false)} />
+      <AuthModal open={sellOpen} onClose={() => setSellOpen(false)} initial="seller" sellerMode="register" />
     </>
   );
 }

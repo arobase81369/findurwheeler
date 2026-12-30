@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CitySelect } from "./CitySelect";
 
 export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
   const router = useRouter();
-  const register = mode === "register";
+  const [localMode, setLocalMode] = useState(mode);
+  const register = (onSwitch ? mode : localMode) === "register";
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -42,7 +42,9 @@ export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
 
   function switchMode(event) {
     event.preventDefault();
-    if (onSwitch) onSwitch(register ? "login" : "register");
+    const next = register ? "login" : "register";
+    if (onSwitch) onSwitch(next);
+    else setLocalMode(next);
   }
 
   return (
@@ -79,11 +81,9 @@ export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
         {loading ? "Please wait…" : register ? "Create account" : "Login"}
       </button>
       <p className="section-header__text">
-        {register ? (
-          onSwitch ? <button type="button" className="text-link" onClick={switchMode}>Already registered? Login</button> : <Link href="/sell/login">Already registered? Login</Link>
-        ) : (
-          onSwitch ? <button type="button" className="text-link" onClick={switchMode}>New here? Register to sell</button> : <Link href="/sell/register">New here? Register to sell</Link>
-        )}
+        <button type="button" className="text-link" onClick={switchMode}>
+          {register ? "Already registered? Login" : "New here? Register to sell"}
+        </button>
       </p>
     </form>
   );

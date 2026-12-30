@@ -6,7 +6,8 @@ import { CitySelect } from "./CitySelect";
 
 export function DealerAuthForm({ mode = "login", onSwitch, onDone }) {
   const router = useRouter();
-  const register = mode === "register";
+  const [localMode, setLocalMode] = useState(mode);
+  const register = (onSwitch ? mode : localMode) === "register";
   const [dealerName, setDealerName] = useState("");
   const [contact, setContact] = useState("");
   const [email, setEmail] = useState("");
@@ -92,7 +93,11 @@ export function DealerAuthForm({ mode = "login", onSwitch, onDone }) {
       {message ? <p className="lead-form__status is-error">{message}</p> : null}
       <button className="btn btn--primary" type="submit" disabled={loading}>{loading ? "Please wait…" : register ? "Create account" : "Login"}</button>
       <p className="section-header__text">
-        <button type="button" className="text-link" onClick={() => onSwitch?.(register ? "login" : "register")}>
+        <button type="button" className="text-link" onClick={() => {
+          const next = register ? "login" : "register";
+          if (onSwitch) onSwitch(next);
+          else setLocalMode(next);
+        }}>
           {register ? "Already registered? Login" : "New dealership? Register"}
         </button>
       </p>
