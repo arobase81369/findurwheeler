@@ -1540,3 +1540,25 @@ button.text-link { padding: 0; background: none; border: 0; cursor: pointer; }
   .gate__aside { gap: 8px; padding: 18px 18px 4px; }
   .gate__aside h2 { font-size: 1.25rem; }
 }
+
+.lead-modal__dialog--gate { width: min(1120px, calc(100vw - 24px)); }
+@media (min-width: 900px) {
+  .gate { grid-template-columns: 340px minmax(0, 1fr); }
+  .gate .seller-auth, .gate .gate__form { grid-template-columns: 1fr 1fr; }
+  .gate .seller-auth > p, .gate .seller-auth > .btn, .gate .seller-auth > .lead-form__status,
+  .gate .gate__form > p, .gate .gate__form > .btn, .gate .gate__form > .lead-form__status, .gate .gate__form > .auth-card__switch { grid-column: 1 / -1; }
+}
+.cc__wish { position: absolute; left: 12px; bottom: 12px; z-index: 2; }
+.wish-btn--icon { width: 36px; height: 36px; padding: 0; justify-content: center; }
+.wish-btn--icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.wish-btn--icon.is-saved svg { fill: currentColor; }
+.hero-slider { position: relative; }
+.hero-slider__wish { position: absolute; z-index: 2; top: 22px; right: 22px; }
+.hero-slider__arrow { position: absolute; top: 42%; z-index: 2; width: 36px; height: 36px; border: 0; border-radius: 999px; background: #fff; color: #0f172a; font-size: 1.4rem; line-height: 1; cursor: pointer; box-shadow: 0 8px 20px rgb(15 23 42 / 0.18); }
+.hero-slider__arrow--prev { left: -8px; }
+.hero-slider__arrow--next { right: -8px; }
+.hero-slider__dots { display: flex; justify-content: center; gap: 6px; margin-top: 10px; }
+.hero-slider__dots button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.45); cursor: pointer; }
+.hero-slider__dots button.is-active { width: 22px; background: #86efac; }
+.brand-hero { padding: 16px; background: #fff; border: 1px solid var(--color-border); border-radius: 20px; box-shadow: 0 10px 30px rgb(15 23 42 / 0.04); }
+.detail__actions { display: flex; flex-wrap: wrap; gap: 8px; }

@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { HeroSlider } from "@/components/HeroSlider";
 import Link from "next/link";
 import { BrandCard } from "@/components/BrandCard";
 import { CompareSelector } from "@/components/CompareSelector";
@@ -50,7 +50,7 @@ export default async function HomePage() {
   const facets = cars ? buildFacets(cars) : null;
   const settings = await getDisplaySettings();
   const recommended = cars ? pickFeatured(cars, settings.featured) : [];
-  const featured = recommended[0] || (cars ? orderCars(cars, settings.sort)[0] : null) || null;
+  const spotlight = (recommended.length ? recommended : cars ? orderCars(cars, settings.sort) : []).slice(0, 6);
 
   const byPriceAsc = (a, b) => {
     const [first] = orderCars([a, b], settings.sort);
@@ -216,20 +216,7 @@ export default async function HomePage() {
             ) : null}
           </div>
 
-          {featured ? (
-            <Link href={`/cars/${featured.slug}`} className="hero__feature">
-              <span className="hero__feature-tag">{recommended.length ? "Recommended" : "From the list"}</span>
-              <span className="hero__feature-media">
-                {featured.image ? (
-                  <Image src={featured.image} alt="" fill sizes="(min-width: 1024px) 480px, 100vw" className="car-card__img" />
-                ) : null}
-              </span>
-              <span className="hero__feature-body">
-                <span className="hero__feature-title">{featured.title}</span>
-                <span className="hero__feature-price">{featured.priceLabel ?? "Price unavailable"}</span>
-              </span>
-            </Link>
-          ) : null}
+          {spotlight.length ? <HeroSlider cars={spotlight} /> : null}
         </div>
       </section>
 
