@@ -11,6 +11,7 @@
   align-items: center;
   justify-content: center;
   padding: 16px;
+  animation: fwy-fade 0.22s ease;
 }
 
 .lead-modal__backdrop {
@@ -32,6 +33,7 @@
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 24px 48px rgb(2 6 23 / 0.28);
+  animation: fwy-pop 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 .lead-modal__header {

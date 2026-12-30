@@ -13,7 +13,7 @@ export function HeroSlider({ cars = [] }) {
 
   return (
     <div className="hero-slider">
-      <article className="hero__feature">
+      <article key={car.slug} className="hero__feature is-swap">
         <span className="hero__feature-tag">{count > 1 ? `${index + 1} / ${count}` : "From the list"}</span>
         <Link href={`/cars/${car.slug}`} className="hero__feature-media">
           {car.image ? (

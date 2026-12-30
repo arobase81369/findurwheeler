@@ -65,7 +65,10 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
-  background: var(--color-bg);
+  background:
+    radial-gradient(900px 420px at 0% -10%, rgb(22 163 74 / 0.08), transparent 55%),
+    radial-gradient(700px 380px at 100% 0%, rgb(15 23 42 / 0.06), transparent 50%),
+    var(--color-bg);
   color: var(--color-navy);
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -137,8 +140,11 @@ button, input, select { font: inherit; color: inherit; }
   min-height: 44px; padding: var(--space-8) var(--space-24);
   border: 1px solid transparent; border-radius: var(--radius-md);
   font-weight: 600; line-height: 1.2; cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0) scale(0.98); }
+.btn:disabled, .btn:disabled:hover { transform: none; }
 .btn--sm { min-height: 40px; padding-inline: var(--space-16); font-size: var(--text-sm); }
 .btn--primary { background: var(--color-accent-strong); color: var(--color-white); }
 .btn--primary:hover { background: var(--color-accent-strong-hover); }
@@ -707,14 +713,14 @@ body:has(.hero) main { padding-top: 0; }
 .breadcrumb__current { display: block; max-width: min(60vw, 420px); padding: var(--space-4) var(--space-8); overflow: hidden; text-overflow: ellipsis; font-weight: 600; color: var(--color-navy); }
 
 /* 19. Car card (photo with floating items) -------------------------------------------- */
-.cc { position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 24px; box-shadow: 0 10px 30px rgb(15 23 42 / 0.06); transition: border-color 0.15s ease, box-shadow 0.2s ease, transform 0.2s ease; }
-.cc:hover { border-color: transparent; box-shadow: 0 22px 40px rgb(15 23 42 / 0.12); transform: translateY(-4px); }
+.cc { position: relative; display: flex; flex-direction: column; width: 100%; overflow: hidden; background: var(--color-white); border: 1px solid var(--color-border); border-radius: 24px; box-shadow: 0 10px 30px rgb(15 23 42 / 0.06); transition: border-color 0.25s ease, box-shadow 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.cc:hover { transform: translateY(-6px); box-shadow: 0 22px 40px rgb(15 23 42 / 0.12); border-color: #bbf7d0; }
 .cc:has(.cc__link:focus-visible) { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 .cc--skeleton:hover { transform: none; box-shadow: var(--shadow-sm); border-color: var(--color-border); }
 
 .cc__media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: linear-gradient(180deg, #e5e7eb, #f3f4f6); }
-.cc__img { object-fit: cover; transition: transform 0.4s ease; }
-.cc:hover .cc__img { transform: scale(1.03); }
+.cc__img { object-fit: cover; transition: transform 0.6s ease; }
+.cc:hover .cc__img { transform: scale(1.06); }
 .cc__placeholder { display: grid; place-items: center; height: 100%; font-size: var(--text-sm); color: var(--color-muted); }
 
 .cc__pill { position: absolute; top: var(--space-12); z-index: 1; display: inline-flex; align-items: center; gap: var(--space-4); padding: var(--space-4) var(--space-12); font-size: 0.8125rem; font-weight: 600; line-height: 1.4; border-radius: var(--radius-pill); pointer-events: none; }
@@ -1596,3 +1602,53 @@ button.text-link { padding: 0; background: none; border: 0; cursor: pointer; }
 .lead-bulk__dealers .lead-forward__list { position: absolute; z-index: 5; left: 0; top: 100%; width: 320px; max-height: 240px; padding: 10px; background: #fff; border: 1px solid var(--color-border); border-radius: 12px; }
 .admin-table td .field__control { min-width: 140px; }
 .admin-root { min-height: 100vh; background: #f8fafc; }
+
+@keyframes fwy-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fwy-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fwy-pop {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fwy-swap {
+  from { opacity: 0.2; transform: translateX(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fwy-ken { to { transform: scale(1.07); } }
+@keyframes fwy-heart { 40% { transform: scale(1.18); } }
+
+.hero__copy > * { animation: fwy-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero__copy > *:nth-child(2) { animation-delay: 0.08s; }
+.hero__copy > *:nth-child(3) { animation-delay: 0.16s; }
+.hero__copy > *:nth-child(4) { animation-delay: 0.24s; }
+.hero__copy > *:nth-child(5) { animation-delay: 0.32s; }
+.hero-slider { animation: fwy-rise 0.8s 0.12s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.hero__feature.is-swap { animation: fwy-swap 0.45s ease; }
+.hero__feature-media :is(img, .car-card__img) { animation: fwy-ken 9s ease-in-out alternate infinite; }
+.hero-slider__arrow { transition: transform 0.2s ease, background 0.2s ease; }
+.hero-slider__arrow:hover { transform: scale(1.08); }
+.hero-slider__dots button { transition: width 0.25s ease, background 0.25s ease; }
+.tabs__panel.is-live { animation: fwy-rise 0.4s ease; }
+.journey__card, .brand-tile, .why-card, .ad-banner, .tile { transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease; }
+.journey__card:hover, .why-card:hover, .tile:hover { transform: translateY(-4px); box-shadow: 0 16px 36px rgb(15 23 42 / 0.1); }
+.ad-banner { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+.ad-slot a:hover .ad-banner { transform: translateY(-4px); box-shadow: 0 18px 40px rgb(15 23 42 / 0.16); }
+.ad-banner img { transition: transform 0.6s ease; }
+.ad-slot a:hover .ad-banner img { transform: scale(1.04); }
+.wish-btn.is-saved { animation: fwy-heart 0.35s ease; }
+.site-header__inner { transition: box-shadow 0.3s ease, transform 0.3s ease; }
+.site-nav__link:hover { transform: translateY(-1px); }
+@supports (animation-timeline: view()) {
+  .page-section, .journey, .ad-slot {
+    animation: fwy-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 18%;
+  }
+  .car-grid > li, .brand-tiles > li, .why-grid > li {
+    animation: fwy-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 24%;
+  }
+}

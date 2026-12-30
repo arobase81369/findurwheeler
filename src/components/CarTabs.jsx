@@ -56,7 +56,7 @@ export function CarTabs({ label, tabs, defaultIndex = 0 }) {
           id={`${baseId}-panel-${index}`}
           aria-labelledby={`${baseId}-tab-${index}`}
           hidden={selected !== index}
-          className="tabs__panel"
+          className={`tabs__panel${selected === index ? " is-live" : ""}`}
         >
           {tab.content}
         </div>
