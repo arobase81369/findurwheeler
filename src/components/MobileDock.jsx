@@ -16,14 +16,22 @@ export function MobileDock() {
   const pathname = usePathname() || "/";
   const [loginOpen, setLoginOpen] = useState(false);
   const [sellOpen, setSellOpen] = useState(false);
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [session, setSession] = useState(null);
 
   useEffect(() => {
-    fetch("/api/auth")
-      .then((response) => response.json())
-      .then((payload) => setLoggedIn(Boolean(payload?.user?.phone)))
-      .catch(() => {});
+    function load() {
+      fetch("/api/session", { cache: "no-store" })
+        .then((response) => response.json())
+        .then((payload) => setSession(payload))
+        .catch(() => {});
+    }
+    load();
+    window.addEventListener("fwy-session", load);
+    return () => window.removeEventListener("fwy-session", load);
   }, []);
+
+  const accountHref = session?.user ? "/account" : session?.seller ? "/sell" : session?.dealer ? "/dealer" : "";
+  const loggedIn = Boolean(accountHref);
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/sell")) return null;
 
@@ -39,7 +47,7 @@ export function MobileDock() {
           );
         })}
         {loggedIn ? (
-          <Link href="/account" className={`mobile-dock__link${pathname.startsWith("/account") ? " is-active" : ""}`}>Account</Link>
+          <Link href={accountHref} className={`mobile-dock__link${pathname.startsWith("/account") || pathname.startsWith("/sell") || pathname.startsWith("/dealer") ? " is-active" : ""}`}>Account</Link>
         ) : (
           <button type="button" className="mobile-dock__link" onClick={() => setLoginOpen(true)}>Login</button>
         )}

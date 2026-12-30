@@ -57,6 +57,7 @@ export function DealerAuthForm({ mode = "login", onSwitch, onDone }) {
         setMessage(payload.message || "Could not continue.");
         return;
       }
+      window.dispatchEvent(new Event("fwy-session"));
       onDone?.();
       router.push("/dealer");
       router.refresh();

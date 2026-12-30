@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { registerDealer, setDealerCookie } from "@/lib/dealer-account";
+import { noStore } from "@/lib/session-cookie";
 
 export async function POST(request) {
   const body = await request.json().catch(() => null);
@@ -16,7 +17,7 @@ export async function POST(request) {
   }
   try {
     const session = await registerDealer({ dealer_name, email, phone, password, city, state, contact_person, brands: [brand] });
-    return setDealerCookie(NextResponse.json({ ok: true, dealer: session.dealer }), session);
+    return noStore(setDealerCookie(NextResponse.json({ ok: true, dealer: session.dealer }), session));
   } catch (error) {
     return NextResponse.json({ ok: false, message: error.message || "Could not register." }, { status: error.status || 500 });
   }

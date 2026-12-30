@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { adminGet } from "./admin-api";
+import { readJsonCookie, sessionCookieOptions } from "./session-cookie";
 
 const API_BASE = process.env.FWY_API_BASE_URL ?? "https://arobasedesigns.in/wp-json/fwy/v1";
 const TOKEN = "fwy_seller_token";
@@ -54,21 +55,15 @@ export async function getSellerToken() {
 }
 
 export async function getSeller() {
-  const raw = (await cookies()).get(PROFILE)?.value;
-  if (!raw || !(await getSellerToken())) return null;
-  try {
-    const seller = JSON.parse(decodeURIComponent(raw));
-    if (!seller?.id) return null;
-    return seller;
-  } catch {
-    return null;
-  }
+  const seller = readJsonCookie((await cookies()).get(PROFILE)?.value);
+  if (!seller?.id || !(await getSellerToken())) return null;
+  return seller;
 }
 
 export function setSellerCookie(response, { token, seller }) {
-  const options = { httpOnly: true, sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 30 };
+  const options = sessionCookieOptions();
   response.cookies.set(TOKEN, token, options);
-  response.cookies.set(PROFILE, encodeURIComponent(JSON.stringify(seller)), options);
+  response.cookies.set(PROFILE, JSON.stringify(seller), options);
   return response;
 }
 

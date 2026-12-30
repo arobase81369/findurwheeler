@@ -31,6 +31,7 @@ export function SellerAuthForm({ mode = "login", onSwitch, onDone }) {
         setMessage(payload.message || "Could not continue.");
         return;
       }
+      window.dispatchEvent(new Event("fwy-session"));
       onDone?.();
       router.push("/sell");
       router.refresh();

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { noStore } from "@/lib/session-cookie";
 import { digits, registerSeller, setSellerCookie } from "@/lib/seller";
 
 const PHONE = /^[6-9]\d{9}$/;
@@ -16,7 +17,7 @@ export async function POST(request) {
   if (password.length < 6) return NextResponse.json({ ok: false, message: "Password must be at least 6 characters." }, { status: 400 });
   try {
     const session = await registerSeller({ name, email, phone, password, city });
-    return setSellerCookie(NextResponse.json({ ok: true, seller: session.seller }), session);
+    return noStore(setSellerCookie(NextResponse.json({ ok: true, seller: session.seller }), session));
   } catch (error) {
     return NextResponse.json({ ok: false, message: error.message || "Could not register." }, { status: error.status || 500 });
   }

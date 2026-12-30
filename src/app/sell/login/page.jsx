@@ -1,15 +1,15 @@
-import { SellerAuthForm } from "@/components/SellerAuthForm";
+import { redirect } from "next/navigation";
+import { AuthGate } from "@/components/AuthGate";
+import { getSeller } from "@/lib/seller";
 
-export const metadata = {
-  title: "Seller login",
-  robots: { index: false, follow: false },
-};
+export const dynamic = "force-dynamic";
+export const metadata = { title: "Seller login", robots: { index: false, follow: false } };
 
-export default function SellerLoginPage() {
+export default async function SellerLoginPage() {
+  if (await getSeller()) redirect("/sell");
   return (
-    <section className="container page-section seller-gate">
-      <h1 className="section-header__title">Seller login</h1>
-      <SellerAuthForm mode="login" />
+    <section className="container page-section">
+      <AuthGate initial="seller" />
     </section>
   );
 }

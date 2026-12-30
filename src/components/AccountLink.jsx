@@ -5,22 +5,41 @@ import { useEffect, useState } from "react";
 import { AuthModal } from "./AuthModal";
 import { Icon } from "./Icon";
 
+function accountHref(session) {
+  if (session?.user) return "/account";
+  if (session?.seller) return "/sell";
+  if (session?.dealer) return "/dealer";
+  return "";
+}
+
 export function AccountLink() {
-  const [loggedIn, setLoggedIn] = useState(false);
+  const [session, setSession] = useState(null);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    fetch("/api/auth")
-      .then((response) => response.json())
-      .then((payload) => setLoggedIn(Boolean(payload?.user?.phone)))
-      .catch(() => {});
+    let active = true;
+    function load() {
+      fetch("/api/session", { cache: "no-store" })
+        .then((response) => response.json())
+        .then((payload) => {
+          if (active) setSession(payload);
+        })
+        .catch(() => {});
+    }
+    load();
+    window.addEventListener("fwy-session", load);
+    return () => {
+      active = false;
+      window.removeEventListener("fwy-session", load);
+    };
   }, []);
 
-  if (loggedIn) {
+  const href = accountHref(session);
+  if (href) {
     return (
-      <Link href="/account" className="account-link">
+      <Link href={href} className="account-link">
         <Icon name="user" size={16} />
-        <span>Account</span>
+        <span>My account</span>
       </Link>
     );
   }
