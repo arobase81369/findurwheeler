@@ -19,6 +19,7 @@ export const metadata = {
   title: "New Cars in India — Price Range, Mileage & Fuel Options",
   description:
     "Browse new cars in India. Filter by budget, brand, body type, fuel, transmission and seating, and sort by price or mileage.",
+  keywords: ["new cars India", "car prices", "car mileage", "on road price", "compare cars"],
   alternates: { canonical: "/cars" },
 };
 

@@ -1,4 +1,5 @@
 import { HeroSlider } from "@/components/HeroSlider";
+import { HomeBanners } from "@/components/HomeBanners";
 import Link from "next/link";
 import { BrandCard } from "@/components/BrandCard";
 import { CompareSelector } from "@/components/CompareSelector";
@@ -20,9 +21,19 @@ import { SITE } from "@/lib/site";
 
 export const revalidate = 300;
 
-export const metadata = {
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata() {
+  const settings = await getDisplaySettings();
+  const title = settings.seo?.title || `${SITE.name} — New Cars, Prices, Variants & Comparisons in India`;
+  const description = settings.seo?.description || SITE.description;
+  const keywords = settings.seo?.keywords || "new cars India, car prices, car comparison, EMI calculator, used cars, car dealers, FindUrWheeler";
+  return {
+    title: { absolute: title },
+    description,
+    keywords,
+    alternates: { canonical: "/" },
+    openGraph: { title, description, url: SITE.url, type: "website", locale: "en_IN" },
+  };
+}
 
 const NO_FILTERS = {};
 
@@ -50,7 +61,8 @@ export default async function HomePage() {
   const facets = cars ? buildFacets(cars) : null;
   const settings = await getDisplaySettings();
   const recommended = cars ? pickFeatured(cars, settings.featured) : [];
-  const spotlight = (recommended.length ? recommended : cars ? orderCars(cars, settings.sort) : []).slice(0, 6);
+  const heroPicked = cars ? pickFeatured(cars, settings.hero) : [];
+  const spotlight = (heroPicked.length ? heroPicked : recommended.length ? recommended : cars ? orderCars(cars, settings.sort) : []).slice(0, 8);
 
   const byPriceAsc = (a, b) => {
     const [first] = orderCars([a, b], settings.sort);
@@ -153,10 +165,11 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": "WebSite",
+            "@type": ["WebSite", "Organization"],
             name: SITE.name,
             url: SITE.url,
             description: SITE.description,
+            keywords: "new cars, used cars, car prices, compare cars, dealers",
             potentialAction: {
               "@type": "SearchAction",
               target: `${SITE.url}/cars?q={search_term_string}`,
@@ -219,6 +232,8 @@ export default async function HomePage() {
           {spotlight.length ? <HeroSlider cars={spotlight} /> : null}
         </div>
       </section>
+
+      <HomeBanners banners={settings.banners} slot={0} />
 
       {recommended.length ? (
         <section className="section" aria-labelledby="recommended-title">
@@ -307,6 +322,8 @@ export default async function HomePage() {
         </>
       )}
 
+      <HomeBanners banners={settings.banners} slot={1} />
+
       {/* Upcoming */}
       <section className="page-section page-section--alt" aria-labelledby="upcoming-title">
         <div className="container">
@@ -371,6 +388,8 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
+
+      <HomeBanners banners={settings.banners} slot={2} />
 
       {/* News */}
       <LatestNews news={news} />

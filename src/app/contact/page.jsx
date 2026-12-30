@@ -4,7 +4,8 @@ import { SITE } from "@/lib/site";
 
 export const metadata = {
   title: "Contact Us",
-  description: `Get in touch with the ${SITE.name} team about cars, pricing, or partnerships.`,
+  description: `Get in touch with the ${SITE.name} team about cars, pricing, dealers or partnerships.`,
+  keywords: ["contact FindUrWheeler", "car enquiry", "dealer enquiry"],
   alternates: { canonical: "/contact" },
 };
 

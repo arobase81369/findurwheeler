@@ -11,6 +11,7 @@ export const revalidate = 0;
 export const metadata = {
   title: "Find a Dealer — Nearby Showrooms",
   description: "Search authorised dealers by city, state, PIN code or brand and send an enquiry.",
+  keywords: ["car dealers", "showrooms near me", "test drive", "dealer locator"],
   alternates: { canonical: "/dealers" },
 };
 

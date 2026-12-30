@@ -8,7 +8,10 @@ export async function POST(request) {
   try {
     const settings = await saveDisplaySettings({
       sort: body.sort,
-      featured: Array.isArray(body.featured) ? body.featured : String(body.featured || "").split(/[\s,]+/),
+      featured: body.featured,
+      hero: body.hero,
+      banners: body.banners,
+      seo: body.seo,
     });
     return NextResponse.json({ ok: true, settings });
   } catch (error) {

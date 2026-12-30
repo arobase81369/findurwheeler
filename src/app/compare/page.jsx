@@ -10,6 +10,7 @@ import { getCars } from "@/lib/cars";
 export const metadata = {
   title: "Compare Cars — Price, Mileage, Fuel & Transmission",
   description: "Compare up to three cars side by side and see exactly where they differ.",
+  keywords: ["compare cars", "car comparison India", "mileage comparison"],
   alternates: { canonical: "/compare" },
 };
 

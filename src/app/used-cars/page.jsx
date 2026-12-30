@@ -3,8 +3,10 @@ import { UsedCityFilter } from "@/components/UsedCityFilter";
 import { carImage, formatInr, getUsedCars } from "@/lib/used-cars";
 
 export const metadata = {
-  title: "Used cars",
-  description: "Browse used cars listed by owners and dealers on FindUrWheeler.",
+  title: "Used Cars for Sale in India",
+  description: "Browse used cars listed by owners and dealers. Filter by city, price, fuel and body type.",
+  keywords: ["used cars", "second hand cars", "sell used car", "used car dealers"],
+  alternates: { canonical: "/used-cars" },
 };
 
 export default async function UsedCarsPage({ searchParams }) {

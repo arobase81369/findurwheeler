@@ -10,6 +10,7 @@ export const revalidate = 300;
 export const metadata = {
   title: "Car Buying Guides — Price, EMI, Mileage and Test Drives",
   description: "Practical guides for choosing a car in India: compare models, read prices, estimate EMI and prepare for a test drive.",
+  keywords: ["car buying guide", "car EMI", "car mileage", "test drive tips"],
   alternates: { canonical: "/news" },
 };
 

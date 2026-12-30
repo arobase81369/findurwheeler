@@ -9,9 +9,35 @@ export const DISPLAY_SORTS = [
   { value: "name_asc", label: "Name A to Z" },
 ];
 
-const DEFAULTS = { sort: "price_asc", featured: [] };
+const DEFAULTS = {
+  sort: "price_asc",
+  featured: [],
+  hero: [],
+  banners: [],
+  seo: { title: "", description: "", keywords: "" },
+};
 
 let cache = { at: 0, value: null };
+
+function slugList(value, max) {
+  const list = Array.isArray(value) ? value : String(value || "").split(/[\s,]+/);
+  return [...new Set(list.map((slug) => String(slug).trim()).filter(Boolean))].slice(0, max);
+}
+
+function cleanBanners(value) {
+  if (!Array.isArray(value)) return [];
+  return value
+    .map((item, index) => ({
+      id: String(item?.id || index + 1),
+      title: String(item?.title || "").trim().slice(0, 80),
+      text: String(item?.text || "").trim().slice(0, 180),
+      href: String(item?.href || "").trim().slice(0, 300),
+      image: String(item?.image || "").trim().slice(0, 400),
+      active: item?.active !== false,
+    }))
+    .filter((item) => item.title || item.image)
+    .slice(0, 6);
+}
 
 function normalize(raw) {
   let parsed = raw;
@@ -19,10 +45,17 @@ function normalize(raw) {
     try { parsed = JSON.parse(raw); } catch { parsed = null; }
   }
   const sort = DISPLAY_SORTS.some((item) => item.value === parsed?.sort) ? parsed.sort : DEFAULTS.sort;
-  const featured = Array.isArray(parsed?.featured)
-    ? parsed.featured.map((slug) => String(slug).trim()).filter(Boolean).slice(0, 12)
-    : [];
-  return { sort, featured };
+  return {
+    sort,
+    featured: slugList(parsed?.featured, 12),
+    hero: slugList(parsed?.hero, 8),
+    banners: cleanBanners(parsed?.banners),
+    seo: {
+      title: String(parsed?.seo?.title || "").trim().slice(0, 70),
+      description: String(parsed?.seo?.description || "").trim().slice(0, 180),
+      keywords: String(parsed?.seo?.keywords || "").trim().slice(0, 240),
+    },
+  };
 }
 
 export async function getDisplaySettings() {
@@ -44,10 +77,10 @@ export async function getDisplaySettings() {
   }
 }
 
-export async function saveDisplaySettings({ sort, featured }) {
-  const clean = normalize({ sort, featured });
-  const notes = JSON.stringify(clean);
+export async function saveDisplaySettings(input) {
   const current = await getDisplaySettings();
+  const clean = normalize({ ...current, ...input, seo: { ...current.seo, ...(input.seo || {}) } });
+  const notes = JSON.stringify(clean);
   if (current.id) {
     await adminWrite(`/users/${current.id}`, "PATCH", { notes, status: "inactive", email: EMAIL });
   } else {

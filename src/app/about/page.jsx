@@ -3,7 +3,8 @@ import { SITE } from "@/lib/site";
 
 export const metadata = {
   title: "About Us",
-  description: `About ${SITE.name}, an India-focused car discovery platform.`,
+  description: `About ${SITE.name}, an India-focused car discovery platform for prices, comparisons and dealers.`,
+  keywords: ["FindUrWheeler", "about", "car research India"],
   alternates: { canonical: "/about" },
 };
 

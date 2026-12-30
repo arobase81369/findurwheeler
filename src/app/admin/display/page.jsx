@@ -18,7 +18,7 @@ export default async function DisplaySettingsPage() {
   return (
     <AdminShell title="Display settings">
       <p className="section-header__text">
-        Choose how new cars are ordered, and pin recommended cars on the homepage. These are the cars you want visitors to see first.
+        Choose the hero cars, recommended cars, advertiser banners and the homepage title, description and keywords.
       </p>
       <DisplaySettingsForm
         settings={settings}

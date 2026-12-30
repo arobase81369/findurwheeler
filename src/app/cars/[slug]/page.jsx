@@ -136,6 +136,8 @@ export default async function CarDetailPage({ params }) {
     image: car.image || undefined,
     description: detail.description || undefined,
     url: `${SITE.url}/cars/${car.slug}`,
+    itemCondition: "https://schema.org/NewCondition",
+    sku: car.slug,
     vehicleModelDate: car.modelYear || undefined,
     bodyType: car.bodyType || undefined,
     fuelType: car.fuels.length ? car.fuels.join(", ") : undefined,

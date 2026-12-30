@@ -12,6 +12,7 @@ export const metadata = {
   title: "Upcoming Cars in India — Expected Launches & Prices",
   description:
     "Upcoming car launches in India. Launch dates and prices are shown as expected until they are announced.",
+  keywords: ["upcoming cars", "new launches India", "expected car price"],
   alternates: { canonical: "/upcoming-cars" },
 };
 

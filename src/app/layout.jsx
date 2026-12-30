@@ -27,6 +27,7 @@ export const metadata = {
     template: `%s | ${SITE.name}`,
   },
   description: SITE.description,
+  keywords: ["new cars India", "car prices", "car comparison", "used cars", "upcoming cars", "car dealers", "EMI calculator", "FindUrWheeler"],
   applicationName: SITE.name,
   robots: { index: true, follow: true },
   openGraph: {
@@ -55,6 +56,18 @@ export default function RootLayout({ children }) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: SITE.name,
+              url: SITE.url,
+              description: SITE.description,
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
         <Header />
         <main id="main">{children}</main>
         <Footer />

@@ -10,6 +10,7 @@ export const revalidate = 300;
 export const metadata = {
   title: "Car Brands in India — Browse Models by Brand",
   description: "Browse car brands available in India and see every model each brand offers.",
+  keywords: ["car brands India", "Maruti", "Hyundai", "Tata", "car models"],
   alternates: { canonical: "/brands" },
 };
 
