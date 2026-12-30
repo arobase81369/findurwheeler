@@ -1,9 +1,5 @@
 import { Inter, Poppins } from "next/font/google";
-import { CompareBar } from "@/components/CompareBar";
-import { Footer } from "@/components/Footer";
-import { Header } from "@/components/Header";
-import { MobileDock } from "@/components/MobileDock";
-import { WishlistFab } from "@/components/WishlistFab";
+import { SiteChrome } from "@/components/SiteChrome";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -68,12 +64,7 @@ export default function RootLayout({ children }) {
             }).replace(/</g, "\\u003c"),
           }}
         />
-        <Header />
-        <main id="main">{children}</main>
-        <Footer />
-        <CompareBar />
-        <MobileDock />
-        <WishlistFab />
+        <SiteChrome>{children}</SiteChrome>
       </body>
     </html>
   );

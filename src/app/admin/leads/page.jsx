@@ -1,11 +1,9 @@
 import { redirect } from "next/navigation";
 import { AdminShell } from "@/components/AdminShell";
 import { isAdmin, apiKey } from "@/lib/admin";
-import { adminGet, getAdminLeads } from "@/lib/admin-api";
-import { LeadStatusSelect } from "@/components/LeadStatusSelect";
-import { LeadFollowUp } from "@/components/LeadFollowUp";
+import { adminGet, getAdminLeads, updateLead } from "@/lib/admin-api";
 import { LeadFilters } from "@/components/LeadFilters";
-import { LeadForward } from "@/components/LeadForward";
+import { LeadTable } from "@/components/LeadTable";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Admin leads", robots: { index: false, follow: false } };
@@ -33,6 +31,9 @@ export default async function AdminLeadsPage({ searchParams }) {
       ]);
       leads = rows;
       dealers = Array.isArray(dealerPayload?.data) ? dealerPayload.data : [];
+      const assigned = leads.filter((lead) => lead.dealer_id && (lead.lead_status || lead.status || "new") === "new");
+      await Promise.all(assigned.map((lead) => updateLead(lead.id, { lead_status: "contacted" }).catch(() => null)));
+      for (const lead of assigned) lead.lead_status = "contacted";
     } catch (err) {
       error = err.message;
     }
@@ -75,25 +76,7 @@ export default async function AdminLeadsPage({ searchParams }) {
       ) : null}
       <LeadFilters status={status} source={source} />
       {error ? <p className="lead-form__status is-error">{error}</p> : null}
-      {leads.length ? (
-        <div className="lead-cards">
-          {leads.map((row) => (
-            <article className="lead-card" key={row.id}>
-              <div>
-                <h2>{row.customer_name || "Unnamed"}</h2>
-                <p>{row.lead_type || "enquiry"} · {row.phone || "No phone"}</p>
-                <p>{row.car_name || row.brand_name || "No car"}{row.city ? ` · ${row.city}` : ""}</p>
-                {row.message ? <p className="section-header__text">{row.message}</p> : null}
-              </div>
-              <div className="lead-card__tools">
-                <LeadStatusSelect id={row.id} status={row.lead_status || row.status} />
-                <LeadFollowUp id={row.id} followUpAt={row.follow_up_at} assignedTo={row.assigned_to} />
-                <LeadForward id={row.id} dealers={dealers} current={row.dealer_id} />
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : !error ? (
+      {leads.length ? <LeadTable leads={leads} dealers={dealers} /> : !error ? (
         <p>No leads yet.</p>
       ) : null}
     </AdminShell>

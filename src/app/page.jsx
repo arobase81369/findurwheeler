@@ -165,16 +165,36 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify({
             "@context": "https://schema.org",
-            "@type": ["WebSite", "Organization"],
-            name: SITE.name,
-            url: SITE.url,
-            description: SITE.description,
-            keywords: "new cars, used cars, car prices, compare cars, dealers",
-            potentialAction: {
-              "@type": "SearchAction",
-              target: `${SITE.url}/cars?q={search_term_string}`,
-              "query-input": "required name=search_term_string",
-            },
+            "@graph": [
+              {
+                "@type": "WebSite",
+                name: SITE.name,
+                url: SITE.url,
+                description: SITE.description,
+                potentialAction: {
+                  "@type": "SearchAction",
+                  target: `${SITE.url}/cars?q={search_term_string}`,
+                  "query-input": "required name=search_term_string",
+                },
+              },
+              {
+                "@type": "AutoDealer",
+                name: SITE.name,
+                url: SITE.url,
+                description: SITE.description,
+                areaServed: "IN",
+              },
+              {
+                "@type": "ItemList",
+                name: "Cars on FindUrWheeler",
+                itemListElement: spotlight.slice(0, 8).map((car, index) => ({
+                  "@type": "ListItem",
+                  position: index + 1,
+                  url: `${SITE.url}/cars/${car.slug}`,
+                  name: car.title,
+                })),
+              },
+            ],
           }).replace(/</g, "\\u003c"),
         }}
       />

@@ -4,6 +4,7 @@ import { DealerLocator } from "@/components/DealerLocator";
 import { RefreshButton } from "@/components/RefreshButton";
 import { StateMessage } from "@/components/StateMessage";
 import { getDealers } from "@/lib/dealers";
+import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -25,6 +26,29 @@ export default async function DealersPage() {
 
   return (
     <section className="container page-section">
+      {dealers?.length ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "ItemList",
+              name: "Car dealers",
+              itemListElement: dealers.slice(0, 20).map((dealer, index) => ({
+                "@type": "ListItem",
+                position: index + 1,
+                item: {
+                  "@type": "AutoDealer",
+                  name: dealer.name,
+                  address: { "@type": "PostalAddress", addressLocality: dealer.city || undefined, addressRegion: dealer.state || undefined, postalCode: dealer.pincode || undefined, addressCountry: "IN" },
+                  telephone: dealer.phone || undefined,
+                  url: `${SITE.url}/dealers`,
+                },
+              })),
+            }).replace(/</g, "\\u003c"),
+          }}
+        />
+      ) : null}
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Dealers" }]} />
       <div className="section-header">
         <h1 className="section-header__title">Find a dealer</h1>

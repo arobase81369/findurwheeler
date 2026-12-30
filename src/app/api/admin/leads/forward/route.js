@@ -13,7 +13,7 @@ export async function POST(request) {
     const payload = await adminGet(`/leads/${id}`);
     const lead = payload?.data || payload;
     const [first, ...rest] = dealerIds;
-    await updateLead(id, { dealer_id: first });
+    await updateLead(id, { dealer_id: first, lead_status: "contacted" });
     for (const dealerId of rest) {
       await adminWrite("/leads", "POST", {
         customer_name: lead.customer_name || "Customer",
@@ -22,7 +22,7 @@ export async function POST(request) {
         city: lead.city || "",
         state: lead.state || "",
         source: "admin",
-        lead_status: "new",
+        lead_status: "contacted",
         dealer_id: dealerId,
         message: `Forwarded from lead #${id}. ${lead.car_name || ""} ${lead.message || ""}`.trim(),
       });

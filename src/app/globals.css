@@ -1588,3 +1588,11 @@ button.text-link { padding: 0; background: none; border: 0; cursor: pointer; }
 .lead-forward__list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 140px; overflow: auto; margin: 6px 0; }
 .lead-forward label { display: flex; gap: 6px; align-items: flex-start; font-size: 0.85rem; }
 @media (max-width: 700px) { .ad-banner { grid-template-columns: 1fr; } .ad-banner div { padding: 0 16px 16px; } }
+
+.lead-bulk { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; padding: 10px; background: #fff; border: 1px solid var(--color-border); border-radius: 14px; }
+.lead-bulk .field__control { width: auto; min-width: 140px; }
+.lead-bulk__dealers { position: relative; }
+.lead-bulk__dealers summary { cursor: pointer; }
+.lead-bulk__dealers .lead-forward__list { position: absolute; z-index: 5; left: 0; top: 100%; width: 320px; max-height: 240px; padding: 10px; background: #fff; border: 1px solid var(--color-border); border-radius: 12px; }
+.admin-table td .field__control { min-width: 140px; }
+.admin-root { min-height: 100vh; background: #f8fafc; }

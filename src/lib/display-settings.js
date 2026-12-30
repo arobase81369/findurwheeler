@@ -9,6 +9,12 @@ export const DISPLAY_SORTS = [
   { value: "name_asc", label: "Name A to Z" },
 ];
 
+export const DEMO_BANNERS = [
+  { id: "demo-compare", title: "Compare cars side by side", text: "Price, mileage and fuel in one view.", href: "/compare", image: "/banners/ad-compare.jpg", active: true },
+  { id: "demo-emi", title: "See the price before you visit", text: "Browse new cars and estimate the monthly EMI.", href: "/cars", image: "/banners/ad-emi.jpg", active: true },
+  { id: "demo-dealers", title: "Find a dealer near you", text: "Send an enquiry to a showroom in your city.", href: "/dealers", image: "/banners/ad-dealers.jpg", active: true },
+];
+
 const DEFAULTS = {
   sort: "price_asc",
   featured: [],
@@ -49,7 +55,7 @@ function normalize(raw) {
     sort,
     featured: slugList(parsed?.featured, 12),
     hero: slugList(parsed?.hero, 8),
-    banners: cleanBanners(parsed?.banners),
+    banners: cleanBanners(parsed?.banners).length ? cleanBanners(parsed?.banners) : DEMO_BANNERS,
     seo: {
       title: String(parsed?.seo?.title || "").trim().slice(0, 70),
       description: String(parsed?.seo?.description || "").trim().slice(0, 180),

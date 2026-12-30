@@ -14,6 +14,7 @@ import { getBrands, getCars, getCarsPage } from "@/lib/cars";
 import { buildFacets } from "@/lib/facets";
 import { SORTS, MILEAGE_BANDS, hrefWith, readFilters } from "@/lib/listing";
 import { getDisplaySettings } from "@/lib/display-settings";
+import { SITE } from "@/lib/site";
 
 export const metadata = {
   title: "New Cars in India — Price Range, Mileage & Fuel Options",
@@ -53,6 +54,23 @@ async function Results({ filters }) {
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "ItemList",
+            name: "New cars in India",
+            numberOfItems: data.total,
+            itemListElement: data.cars.slice(0, 12).map((car, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              url: `${SITE.url}/cars/${car.slug}`,
+              name: car.title,
+            })),
+          }).replace(/</g, "\\u003c"),
+        }}
+      />
       <div className="results__bar">
         <p className="result-count" aria-live="polite">
           {data.total} {data.total === 1 ? "car" : "cars"}
