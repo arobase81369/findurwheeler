@@ -10,10 +10,21 @@ export const DISPLAY_SORTS = [
 ];
 
 export const DEMO_BANNERS = [
-  { id: "demo-compare", title: "Compare cars side by side", text: "Price, mileage and fuel in one view.", href: "/compare", image: "/banners/ad-compare.jpg", active: true },
-  { id: "demo-emi", title: "See the price before you visit", text: "Browse new cars and estimate the monthly EMI.", href: "/cars", image: "/banners/ad-emi.jpg", active: true },
-  { id: "demo-dealers", title: "Find a dealer near you", text: "Send an enquiry to a showroom in your city.", href: "/dealers", image: "/banners/ad-dealers.jpg", active: true },
+  { id: "promo-new", title: "Find the right car", text: "Prices, mileage and variants for new cars in India.", href: "/cars", image: "/banners/promo-new.jpg", active: true },
+  { id: "promo-compare", title: "Compare before you decide", text: "See price, fuel and mileage side by side.", href: "/compare", image: "/banners/promo-compare.jpg", active: true },
+  { id: "promo-dealer", title: "Book a showroom visit", text: "Find a dealer in your city and send an enquiry.", href: "/dealers", image: "/banners/promo-dealer.jpg", active: true },
+  { id: "promo-sell", title: "Sell your car", text: "List a used car and share it with buyers.", href: "/used-cars", image: "/banners/promo-sell.jpg", active: true },
 ];
+
+const SAMPLE_IMAGES = new Set([
+  "/banners/ad-compare.jpg",
+  "/banners/ad-emi.jpg",
+  "/banners/ad-dealers.jpg",
+  "/banners/promo-new.jpg",
+  "/banners/promo-compare.jpg",
+  "/banners/promo-dealer.jpg",
+  "/banners/promo-sell.jpg",
+]);
 
 const DEFAULTS = {
   sort: "price_asc",
@@ -51,11 +62,13 @@ function normalize(raw) {
     try { parsed = JSON.parse(raw); } catch { parsed = null; }
   }
   const sort = DISPLAY_SORTS.some((item) => item.value === parsed?.sort) ? parsed.sort : DEFAULTS.sort;
+  const savedBanners = cleanBanners(parsed?.banners);
+  const banners = !savedBanners.length || savedBanners.every((item) => SAMPLE_IMAGES.has(item.image)) ? DEMO_BANNERS : savedBanners;
   return {
     sort,
     featured: slugList(parsed?.featured, 12),
     hero: slugList(parsed?.hero, 8),
-    banners: cleanBanners(parsed?.banners).length ? cleanBanners(parsed?.banners) : DEMO_BANNERS,
+    banners,
     seo: {
       title: String(parsed?.seo?.title || "").trim().slice(0, 70),
       description: String(parsed?.seo?.description || "").trim().slice(0, 180),

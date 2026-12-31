@@ -414,6 +414,8 @@ export default async function HomePage() {
       {/* News */}
       <LatestNews news={news} />
 
+      <HomeBanners banners={settings.banners} slot={3} />
+
       {/* Why */}
       <section className="page-section page-section--alt" aria-labelledby="why-title">
         <div className="container">
