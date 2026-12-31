@@ -24,7 +24,7 @@ export default async function BrandsPage() {
 
   return (
     <>
-      <PageBanner eyebrow="Brands" title="Car brands" text="Choose a brand to see its models. Logos appear when WordPress has a logo URL." />
+      <PageBanner eyebrow="Brands" title="Car brands" text="Choose a brand to see its models. Logos are filled in automatically, and a WordPress logo replaces the local one when it is set." />
       <section className="container page-section">
       <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Brands" }]} />
       <div className="section-header">

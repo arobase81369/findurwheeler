@@ -1,5 +1,6 @@
 import { ApiError, apiGet, buildQuery } from "./api.js";
 import { toBrand, toCar } from "./car-model.js";
+import { withBrandLogo } from "./brand-logos.js";
 import { inBudget, findBudget } from "./facets.js";
 import { PAGE_SIZE, inMileageBand, toApiParams } from "./listing.js";
 
@@ -138,7 +139,7 @@ export async function getCarDetail(id) {
 /** GET /brands */
 export async function getBrands() {
   const payload = await apiGet("/brands");
-  return rowsOf(payload).map(toBrand).filter((brand) => brand.slug && brand.name);
+  return rowsOf(payload).map(toBrand).map(withBrandLogo).filter((brand) => brand.slug && brand.name);
 }
 
 /** GET /brands/{slug}. Returns null when the brand does not exist. */
@@ -146,7 +147,7 @@ export async function getBrand(slug) {
   try {
     const payload = await apiGet(`/brands/${encodeURIComponent(slug)}`);
     if (!payload || payload.success === false || !payload.data) return null;
-    return toBrand(payload.data);
+    return withBrandLogo(toBrand(payload.data));
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
