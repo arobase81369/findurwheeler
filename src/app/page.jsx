@@ -19,7 +19,7 @@ import { hrefWith } from "@/lib/listing";
 import { getDisplaySettings, orderCars, pickFeatured } from "@/lib/display-settings";
 import { SITE } from "@/lib/site";
 
-export const revalidate = 300;
+export const revalidate = 600;
 
 export async function generateMetadata() {
   const settings = await getDisplaySettings();

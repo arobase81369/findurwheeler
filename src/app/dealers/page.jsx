@@ -6,8 +6,7 @@ import { StateMessage } from "@/components/StateMessage";
 import { getDealers } from "@/lib/dealers";
 import { SITE } from "@/lib/site";
 
-export const dynamic = "force-dynamic";
-export const revalidate = 0;
+export const revalidate = 600;
 
 export const metadata = {
   title: "Find a Dealer — Nearby Showrooms",

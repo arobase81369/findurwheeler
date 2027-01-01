@@ -21,6 +21,8 @@ import { getDealers } from "@/lib/dealers";
 import { toDetail } from "@/lib/detail-model";
 import { SITE } from "@/lib/site";
 
+export const revalidate = 600;
+
 async function loadCar(slug) {
   const cars = await getCars();
   return { cars, car: cars.find((c) => c.slug === slug) ?? null };
