@@ -18,11 +18,14 @@ function headers(json = false) {
 }
 
 async function adminFetch(path, options = {}) {
-  const response = await fetch(`${API_BASE}${path}`, {
-    ...options,
+  const { revalidate, ...rest } = options;
+  const init = {
+    ...rest,
     headers: { ...headers(Boolean(options.body)), ...(options.headers || {}) },
-    cache: "no-store",
-  });
+  };
+  if (revalidate) init.next = { revalidate };
+  else init.cache = "no-store";
+  const response = await fetch(`${API_BASE}${path}`, init);
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
     const error = new Error(payload?.message || `Request failed (${response.status})`);
@@ -32,8 +35,8 @@ async function adminFetch(path, options = {}) {
   return payload;
 }
 
-export async function adminGet(path) {
-  return adminFetch(path);
+export async function adminGet(path, options = {}) {
+  return adminFetch(path, options);
 }
 
 export async function getAdminLeads(query = "") {

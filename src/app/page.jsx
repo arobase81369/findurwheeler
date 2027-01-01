@@ -206,7 +206,7 @@ export default async function HomePage() {
               Find the <span>right car</span> for you
             </h1>
             <p className="hero__text">
-              Search cars in India, filter by budget and fuel, compare side by side and estimate your EMI.
+              FindUrWheeler lists new and used cars in India with prices, mileage, comparisons, dealers and an EMI estimate.
             </p>
 
             <div className="hero__search">

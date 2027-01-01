@@ -359,6 +359,20 @@ export default async function CarDetailPage({ params }) {
 
         {detail.faqs.length > 0 ? (
           <section id="faqs" className="detail-section" aria-labelledby="faqs-title">
+            <script
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{
+                __html: JSON.stringify({
+                  "@context": "https://schema.org",
+                  "@type": "FAQPage",
+                  mainEntity: detail.faqs.slice(0, 12).map((faq) => ({
+                    "@type": "Question",
+                    name: faq.question,
+                    acceptedAnswer: { "@type": "Answer", text: faq.answer },
+                  })),
+                }).replace(/</g, "\\u003c"),
+              }}
+            />
             <h2 id="faqs-title" className="section-header__title">Frequently asked questions</h2>
             <FaqList faqs={detail.faqs} />
           </section>

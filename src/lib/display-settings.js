@@ -78,9 +78,9 @@ function normalize(raw) {
 }
 
 export async function getDisplaySettings() {
-  if (cache.value && Date.now() - cache.at < 60_000) return cache.value;
+  if (cache.value && Date.now() - cache.at < 300_000) return cache.value;
   try {
-    const payload = await adminGet(`/users?search=${encodeURIComponent(EMAIL)}&per_page=20`);
+    const payload = await adminGet(`/users?search=${encodeURIComponent(EMAIL)}&per_page=20`, { revalidate: 300 });
     const rows = Array.isArray(payload?.data) ? payload.data : [];
     const row = rows.find((item) => item.email === EMAIL);
     let notes = row?.notes;
